@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "title": "トークン使用量",
+    "description": "DeepSeek Harness 専用のローカル優先トークン使用量サイドバー：今日・7日・30日・累計の統計、モデル別内訳、上流 LiteLLM 価格の自動更新、グラデーション推移グラフ、ドーナツ比率グラフ、TPS / TTFT 計測",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": { "nav": "使用量" },
+  "command": { "label": "トークン使用量", "description": "DSH の今日・週・月・累計トークン使用量、費用、TPS / TTFT を確認" },
+  "page": {
+    "title": "トークン使用量",
+    "subtitle": "DeepSeek Harness のローカルセッションログのみ集計（本文は読み取りません）· 上流 LiteLLM 価格と増分キャッシュ対応"
+  },
+  "periods": { "ariaLabel": "集計期間", "day": "今日", "week": "7日間", "month": "30日間", "total": "累計" },
+  "granularity": { "hour": "時間別", "day": "日別", "week": "週別" },
+  "controls": {
+    "currency": "通貨",
+    "refresh": "更新",
+    "refreshing": "更新中…",
+    "refreshTooltip": "DSH ログを増分スキャンし、上流 LiteLLM から最新価格を取得します",
+    "exactNum": "正確表示",
+    "compactNum": "省略表示"
+  },
+  "pricing": {
+    "refreshing": "価格更新中…",
+    "upstream": "最新上流価格",
+    "cached": "キャッシュ価格",
+    "stale": "オフラインキャッシュ",
+    "seed": "内蔵シード価格",
+    "cardTitle": "上流価格ソース (TokenTracker / LiteLLM)",
+    "sourceLabel": "ソース",
+    "modelsLabel": "モデル数",
+    "updatedLabel": "最終同期",
+    "latencyLabel": "取得時間",
+    "statusLabel": "状態",
+    "matchLabel": "マッチ規則",
+    "offPeakNote": "DeepSeek 時間帯割引: オフピーク {offPeak} 件（半額）/ ピーク {peak} 件",
+    "freeTag": "無料",
+    "unpricedTag": "価格未設定",
+    "offPeakTag": "半額含"
+  },
+  "chart": {
+    "trendTitle": "トークン使用量推移",
+    "costTrendTitle": "推定コスト推移",
+    "donutTitle": "モデル別割合",
+    "metricSwitch": "指標",
+    "styleSwitch": "スタイル",
+    "tokens": "トークン",
+    "cost": "コスト",
+    "area": "エリア",
+    "bar": "バー",
+    "others": "その他",
+    "modelsCount": "{count} モデル",
+    "empty": "この期間の DSH 使用記録はありません"
+  },
+  "perf": {
+    "sectionLabel": "推論パフォーマンス・キャッシュ",
+    "tpsLabel": "平均生成速度 (TPS)",
+    "decodeSub": "デコード {speed} tok/s · {count} サンプル",
+    "samplesOnly": "{count} サンプル",
+    "ttftLabel": "平均初回応答 (TTFT)",
+    "noSamples": "計測サンプルはまだありません"
+  },
+  "tokens": {
+    "input": "入力",
+    "cacheRead": "キャッシュ読取",
+    "output": "出力",
+    "reasoning": "推論",
+    "cacheHitRate": "キャッシュ率",
+    "cacheShort": "ヒット",
+    "reasonShort": "推論"
+  },
+  "table": {
+    "title": "モデル別詳細とパフォーマンス",
+    "subtitle": "列見出しで並び替え、モデル名ホバーで単価表示、行クリックで円グラフと連動ハイライト",
+    "clearFilter": "選択解除",
+    "empty": "この期間にモデル呼び出しはありません",
+    "colModel": "モデル",
+    "colTokens": "総トークン",
+    "colInputCache": "入力 / キャッシュ",
+    "colOutput": "出力 / 推論",
+    "colCost": "推定コスト",
+    "colReqs": "リクエスト"
+  },
+  "common": { "requestsCount": "{count} 件", "sessionsCount": "{count} セッション" },
+  "footer": {
+    "summary": "DSH ログ {files} 件（キャッシュ {cached} 件）· {ms}ms",
+    "pricing": "価格: {source} ({models} モデル)"
+  }
+}

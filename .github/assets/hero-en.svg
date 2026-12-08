@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 340" width="1040" height="340" fill="none">
+  <rect x="0.5" y="0.5" width="1039" height="339" rx="16" fill="#F7F6F2" stroke="#E3E1DA" />
+  <clipPath id="du_hero_el_clip"><rect x="0.5" y="0.5" width="1039" height="339" rx="16" /></clipPath>
+  <g clip-path="url(#du_hero_el_clip)" stroke="#E8E6DE" stroke-width="1.2">
+    <circle cx="1040" cy="340" r="88" />
+    <circle cx="1040" cy="340" r="144" />
+    <circle cx="1040" cy="340" r="200" stroke-dasharray="2 6" stroke-linecap="round" />
+  </g>
+  <rect x="56" y="48" width="8" height="8" rx="1.5" fill="#1F5FC9" />
+  <text x="74" y="56.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" font-weight="600" letter-spacing="1.6" fill="#6B6F76">DEEPSEEK HARNESS · PLUGIN · v0.1.0</text>
+  <rect x="56" y="82" width="54" height="54" rx="12" fill="#FFFFFF" stroke="#DFDDD5" stroke-width="1.2" />
+  <circle cx="83" cy="109" r="14" stroke="#CBD9F5" stroke-width="4.2" />
+  <path d="M83 95 A14 14 0 0 1 96.4 113.2" stroke="url(#du_h_el_ring)" stroke-width="4.2" stroke-linecap="round" />
+  <path d="M94.4 117 A14 14 0 0 1 73.6 119.3" stroke="#14B8A6" stroke-width="4.2" stroke-linecap="round" />
+  <path d="M75.5 112 L80.2 107.2 L83.8 110.2 L90.4 103.4" stroke="#1F5FC9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="128" y="122" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="40" font-weight="750" letter-spacing="-0.8" fill="#15181E">dsh-usage</text>
+  <text x="56" y="176" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="20" font-weight="600" fill="#2B2F36">Native Token Usage, Pricing &amp; TPS/TTFT Sidebar for DSH</text>
+  <text x="56" y="208" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="13.5" fill="#626772">DSH-only local logs · Today / 7D / 30D / Total · Live LiteLLM pricing · Gradient &amp; Donut charts</text>
+  <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="12" font-weight="500">
+    <rect x="56" y="236" width="128" height="28" rx="14" fill="#FFFFFF" stroke="#DFDDD5" />
+    <circle cx="72" cy="250" r="3.5" fill="#3A7BE0" />
+    <text x="82" y="254.5" fill="#2B2F36">Instant Cache Open</text>
+    <rect x="194" y="236" width="126" height="28" rx="14" fill="#FFFFFF" stroke="#DFDDD5" />
+    <circle cx="210" cy="250" r="3.5" fill="#14B8A6" />
+    <text x="220" y="254.5" fill="#2B2F36">Live LiteLLM Prices</text>
+    <rect x="330" y="236" width="114" height="28" rx="14" fill="#FFFFFF" stroke="#DFDDD5" />
+    <circle cx="346" cy="250" r="3.5" fill="#6366F1" />
+    <text x="356" y="254.5" fill="#2B2F36">TPS &amp; TTFT Stats</text>
+    <rect x="454" y="236" width="132" height="28" rx="14" fill="#FFFFFF" stroke="#DFDDD5" />
+    <circle cx="470" cy="250" r="3.5" fill="#F59E0B" />
+    <text x="480" y="254.5" fill="#2B2F36">Never Reads Prompts</text>
+  </g>
+  <rect x="652" y="44" width="336" height="252" rx="14" fill="#FFFFFF" stroke="#DFDDD5" stroke-width="1.2" />
+  <text x="672" y="70" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12.5" font-weight="600" fill="#15181E">Token Usage Trend · 7D</text>
+  <rect x="896" y="55" width="74" height="20" rx="10" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="933" y="69" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="600" fill="#1D4ED8">87.3 tok/s</text>
+  <path d="M672 162 C704 148, 728 118, 756 126 C784 134, 808 92, 842 96 C876 100, 902 120, 932 82 C948 72, 960 76, 970 84 L970 174 L672 174 Z" fill="url(#du_h_el_area)" />
+  <path d="M672 162 C704 148, 728 118, 756 126 C784 134, 808 92, 842 96 C876 100, 902 120, 932 82 C948 72, 960 76, 970 84" stroke="#3A7BE0" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="932" cy="82" r="4.2" fill="#FFFFFF" stroke="#3A7BE0" stroke-width="2.4" />
+  <line x1="672" y1="174" x2="970" y2="174" stroke="#E5E7EB" stroke-width="1" />
+  <circle cx="710" cy="232" r="30" stroke="#EEF2F7" stroke-width="10" />
+  <circle cx="710" cy="232" r="30" stroke="#3A7BE0" stroke-width="10" stroke-dasharray="104 188" transform="rotate(-90 710 232)" />
+  <circle cx="710" cy="232" r="30" stroke="#14B8A6" stroke-width="10" stroke-dasharray="48 188" stroke-dashoffset="-107" transform="rotate(-90 710 232)" />
+  <circle cx="710" cy="232" r="30" stroke="#6366F1" stroke-width="10" stroke-dasharray="28 188" stroke-dashoffset="-158" transform="rotate(-90 710 232)" />
+  <text x="710" y="236" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="#15181E">55%</text>
+  <g font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="11">
+    <circle cx="762" cy="212" r="3.5" fill="#3A7BE0" />
+    <text x="772" y="216" fill="#2B2F36">deepseek-v4.1-flash</text>
+    <text x="968" y="216" text-anchor="end" fill="#6B6F76">609M</text>
+    <circle cx="762" cy="233" r="3.5" fill="#14B8A6" />
+    <text x="772" y="237" fill="#2B2F36">deepseek-flash</text>
+    <text x="968" y="237" text-anchor="end" fill="#6B6F76">137M</text>
+    <circle cx="762" cy="254" r="3.5" fill="#6366F1" />
+    <text x="772" y="258" fill="#2B2F36">TTFT P50 · 1.42s</text>
+    <text x="968" y="258" text-anchor="end" fill="#1F5FC9">0.4ms</text>
+  </g>
+  <defs>
+    <linearGradient id="du_h_el_ring" x1="83" y1="95" x2="97" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5AA5FF" />
+      <stop offset="1" stop-color="#1F5FC9" />
+    </linearGradient>
+    <linearGradient id="du_h_el_area" x1="0" y1="76" x2="0" y2="174" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3A7BE0" stop-opacity="0.34" />
+      <stop offset="1" stop-color="#3A7BE0" stop-opacity="0.0" />
+    </linearGradient>
+  </defs>
+</svg>

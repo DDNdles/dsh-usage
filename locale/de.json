@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "title": "Token-Verbrauch",
+    "description": "Lokale Token-Analyse-Seitenleiste nur für DeepSeek Harness: Heute / 7T / 30T / Gesamt, Modellaufschlüsselung, Live-LiteLLM-Preise, Verlaufsdiagramm, Ringdiagramm sowie TPS & TTFT",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": { "nav": "Verbrauch" },
+  "command": { "label": "Token-Verbrauch", "description": "DSH-Token-Verbrauch, Kosten sowie TPS & TTFT prüfen" },
+  "page": {
+    "title": "Token-Verbrauch",
+    "subtitle": "Nur lokale DeepSeek-Harness-Protokolle (liest nie Prompts) mit Live-LiteLLM-Preisen und inkrementellem Cache"
+  },
+  "periods": { "ariaLabel": "Zeitraum", "day": "Heute", "week": "7 Tage", "month": "30 Tage", "total": "Gesamt" },
+  "granularity": { "hour": "Stündlich", "day": "Täglich", "week": "Wöchentlich" },
+  "controls": {
+    "currency": "Währung",
+    "refresh": "Aktualisieren",
+    "refreshing": "Aktualisiere…",
+    "refreshTooltip": "DSH-Sitzungsprotokolle inkrementell scannen und aktuelle LiteLLM-Preise abrufen",
+    "exactNum": "Exakt",
+    "compactNum": "Kompakt"
+  },
+  "pricing": {
+    "refreshing": "Preise laden…",
+    "upstream": "Live-Preise",
+    "cached": "Gecachte Preise",
+    "stale": "Offline-Cache",
+    "seed": "Basis-Preise",
+    "cardTitle": "Preisquelle (TokenTracker / LiteLLM)",
+    "sourceLabel": "Quelle",
+    "modelsLabel": "Katalogmodelle",
+    "updatedLabel": "Zuletzt synchronisiert",
+    "latencyLabel": "Abrufzeit",
+    "statusLabel": "Status",
+    "matchLabel": "Zuordnung",
+    "offPeakNote": "DeepSeek-Zeittarif: {offPeak} Nebenzeit (-50 %) / {peak} Spitzenzeit",
+    "freeTag": "Kostenlos",
+    "unpricedTag": "Ohne Preis",
+    "offPeakTag": "Nebenzeit"
+  },
+  "chart": {
+    "trendTitle": "Token-Verlauf",
+    "costTrendTitle": "Kostenverlauf",
+    "donutTitle": "Modellanteil",
+    "metricSwitch": "Metrik",
+    "styleSwitch": "Stil",
+    "tokens": "Tokens",
+    "cost": "Kosten",
+    "area": "Fläche",
+    "bar": "Balken",
+    "others": "Sonstige",
+    "modelsCount": "{count} Modelle",
+    "empty": "Keine DSH-Nutzung in diesem Zeitraum"
+  },
+  "perf": {
+    "sectionLabel": "Leistung & Cache",
+    "tpsLabel": "Durchsatz (TPS)",
+    "decodeSub": "Decode {speed} tok/s · {count} Samples",
+    "samplesOnly": "{count} Samples",
+    "ttftLabel": "Erstes Token (TTFT)",
+    "noSamples": "Noch keine Streaming-Samples"
+  },
+  "tokens": {
+    "input": "Input",
+    "cacheRead": "Cache-Treffer",
+    "output": "Output",
+    "reasoning": "Reasoning",
+    "cacheHitRate": "Cache-Quote",
+    "cacheShort": "Hit",
+    "reasonShort": "Denken"
+  },
+  "table": {
+    "title": "Modell-Aufschlüsselung & Leistung",
+    "subtitle": "Zum Sortieren klicken, für Preise über Modellnamen fahren oder Zeile zur Hervorhebung wählen",
+    "clearFilter": "Auswahl aufheben",
+    "empty": "Keine Modellaufrufe in diesem Zeitraum",
+    "colModel": "Modell",
+    "colTokens": "Gesamt-Tokens",
+    "colInputCache": "Input / Cache",
+    "colOutput": "Output / Think",
+    "colCost": "Gesch. Kosten",
+    "colReqs": "Anfragen"
+  },
+  "common": { "requestsCount": "{count} Anfr.", "sessionsCount": "{count} Sitzungen" },
+  "footer": {
+    "summary": "{files} DSH-Dateien ({cached} aus Cache) · {ms}ms",
+    "pricing": "Preise: {source} ({models} Modelle)"
+  }
+}

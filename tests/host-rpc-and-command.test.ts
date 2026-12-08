@@ -1,0 +1,149 @@
+import { afterEach, describe, expect, test } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Context } from '@deepseek-ai/cordis';
+import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry';
+import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway';
+import { registerUsageCommand, USAGE_COMMAND_NAME } from '../src/host/command.js';
+import { UsageRpcService } from '../src/host/rpc.js';
+import { UsageService } from '../src/host/service.js';
+
+const tempDirs: string[] = [];
+
+function makeTempDir(prefix: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  for (const dir of tempDirs.splice(0)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('UsageService, UsageRpcService, and /usage command', () => {
+  test('serves hot memory snapshot in <1ms and reprices in-memory on refreshPricingAndReprice', async () => {
+    const root = makeTempDir('dsh-usage-svc-');
+    const dshHome = path.join(root, 'home');
+    const dataDir = path.join(root, 'data');
+    const sessionDir = path.join(dshHome, 'sessions', 'proj', 's1');
+    fs.mkdirSync(sessionDir, { recursive: true });
+    const now = Date.now();
+    fs.writeFileSync(
+      path.join(sessionDir, 'session.v4.jsonl'),
+      `${[
+        JSON.stringify({ type: 'session', id: 's1', createdAt: now - 60_000 }),
+        JSON.stringify({
+          type: 'assistant/message',
+          time: now - 30_000,
+          data: {
+            message: { id: 'm1', source: { model: 'my-upstream-priced-model' } },
+            usage: { inputTokens: 1_000_000, outputTokens: 1_000_000 },
+          },
+        }),
+      ].join('\n')}\n`,
+      'utf8',
+    );
+
+    let priceVersion = 0;
+    const service = new UsageService({
+      dshHome,
+      dataDir,
+      fetchImpl: async () => {
+        priceVersion += 1;
+        return new Response(
+          JSON.stringify({
+            'my-upstream-priced-model': {
+              input_cost_per_token: priceVersion * 0.000001,
+              output_cost_per_token: priceVersion * 0.000004,
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      },
+    });
+
+    // Cold read: unpriced initially (seed doesn't know my-upstream-priced-model)
+    const snap1 = await service.getSnapshot({ forceScan: false, refreshPricing: false });
+    expect(snap1.periods.total.tokens.total).toBe(2_000_000);
+    expect(snap1.periods.total.costUsd).toBe(0);
+
+    // Hot memory serve: zero scan/aggregate latency
+    const snapHot = await service.getSnapshot({ forceScan: false, refreshPricing: false });
+    expect(snapHot.stats.cacheHit).toBe(true);
+    expect(snapHot.stats.scanMs).toBe(0);
+    expect(snapHot.stats.parsedFiles).toBe(0);
+
+    // Reprice from upstream v1 ($1 + $4 = $5) without re-parsing disk
+    const repriced1 = await service.refreshPricingAndReprice();
+    expect(repriced1.pricing.source).toBe('upstream');
+    expect(repriced1.stats.parsedFiles).toBe(0);
+    expect(repriced1.periods.total.costUsd).toBeCloseTo(5, 5);
+
+    // Reprice again from upstream v2 ($2 + $8 = $10)
+    const repriced2 = await service.refreshPricingAndReprice();
+    expect(repriced2.periods.total.costUsd).toBeCloseTo(10, 5);
+
+    await service.dispose();
+  });
+
+  test('exposes dshUsage RPC endpoints and handles /usage command subcommands', async () => {
+    const root = makeTempDir('dsh-usage-rpc-');
+    const dshHome = path.join(root, 'home');
+    const dataDir = path.join(root, 'data');
+
+    const ctx = new Context() as any;
+    new TypertRegistry(ctx);
+    ctx.provide('remoteAccess', { decide: () => ({ allowed: true }) });
+    new TypertGatewayService(ctx, {
+      websocketHeartbeatIntervalMs: 2000,
+      streamInboxBytes: 262144,
+      websocketCompression: 'deflate',
+    });
+
+    const registered: any[] = [];
+    ctx.provide('commands', {
+      register: (def: any) => {
+        registered.push(def);
+        return () => undefined;
+      },
+    });
+
+    const service = new UsageService({
+      dshHome,
+      dataDir,
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            'deepseek/deepseek-chat': { input_cost_per_token: 0.00000027, output_cost_per_token: 0.0000011 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+    });
+
+    const rpc = new UsageRpcService(ctx, service);
+    const controller = new AbortController();
+
+    const status = (await rpc.status({}, controller.signal)) as any;
+    expect(status.totals.total.tokens).toBe(0);
+    expect(status.pricing).toBeTruthy();
+
+    await expect(rpc.call('nonexistent', {}, controller.signal)).rejects.toThrow(/Unknown dshUsage endpoint/);
+
+    const disposeCmd = registerUsageCommand(ctx, service);
+    expect(registered).toHaveLength(1);
+    expect(registered[0].name).toBe(USAGE_COMMAND_NAME);
+
+    const okRes = await registered[0].handler({ rawInput: 'today' });
+    expect(okRes.kind).toBe('success');
+    expect(okRes.text).toContain('dsh-usage');
+
+    const badRes = await registered[0].handler({ rawInput: 'bogus-arg' });
+    expect(badRes.kind).toBe('error');
+
+    disposeCmd();
+    await service.dispose();
+  });
+});

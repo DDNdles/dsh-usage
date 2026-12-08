@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "Token 用量",
+    "description": "面向 DeepSeek Harness 的本地优先 Token 用量统计侧边栏：涵盖今天 / 一周 / 一月 / 总计用量、分模型统计、每次实时刷新上游 LiteLLM 定价、渐变趋势图、环形占比图与 TPS / TTFT 性能监控",
+    "detail": "docs/DETAIL.zh.md"
+  },
+  "panel": {
+    "nav": "Token 用量"
+  },
+  "command": {
+    "label": "Token 用量",
+    "description": "查看 DeepSeek Harness 的今日/周/月/总计 Token 用量、预估费用与 TPS / TTFT"
+  },
+  "page": {
+    "title": "Token 用量",
+    "subtitle": "仅统计本机 DeepSeek Harness 会话日志（不读取对话正文），结合上游 LiteLLM 实时价格与增量索引缓存"
+  },
+  "periods": {
+    "ariaLabel": "统计周期",
+    "day": "今天",
+    "week": "近 7 天",
+    "month": "近 30 天",
+    "total": "总计"
+  },
+  "granularity": {
+    "hour": "按小时",
+    "day": "按天",
+    "week": "按周"
+  },
+  "controls": {
+    "currency": "货币单位",
+    "refresh": "刷新",
+    "refreshing": "刷新中…",
+    "refreshTooltip": "增量扫描 DSH 会话日志并强制从上游 LiteLLM 拉取最新模型价格",
+    "exactNum": "精确数值",
+    "compactNum": "紧凑数值"
+  },
+  "pricing": {
+    "refreshing": "更新上游价格…",
+    "upstream": "上游价格最新",
+    "cached": "本地价格缓存",
+    "stale": "离线缓存价格",
+    "seed": "内置基准价格",
+    "cardTitle": "上游定价来源（TokenTracker / LiteLLM）",
+    "sourceLabel": "当前来源",
+    "modelsLabel": "覆盖模型数",
+    "updatedLabel": "最近同步",
+    "latencyLabel": "上游耗时",
+    "statusLabel": "计价状态",
+    "matchLabel": "匹配规则",
+    "offPeakNote": "DeepSeek 分时计费：非高峰 {offPeak} 次（半价）/ 高峰 {peak} 次",
+    "freeTag": "免费",
+    "unpricedTag": "未定价",
+    "offPeakTag": "含半价"
+  },
+  "chart": {
+    "trendTitle": "Token 用量趋势",
+    "costTrendTitle": "预估费用趋势",
+    "donutTitle": "分模型占比",
+    "metricSwitch": "指标切换",
+    "styleSwitch": "图表样式",
+    "tokens": "Tokens",
+    "cost": "费用",
+    "area": "渐变折线",
+    "bar": "渐变柱状",
+    "others": "其他模型",
+    "modelsCount": "{count} 个模型",
+    "empty": "当前统计周期内暂无 DSH 用量记录"
+  },
+  "perf": {
+    "sectionLabel": "推理性能与缓存指标",
+    "tpsLabel": "平均生成速度 (TPS)",
+    "decodeSub": "纯解码 {speed} tok/s · {count} 次有效采样",
+    "samplesOnly": "{count} 次有效采样",
+    "ttftLabel": "平均首字延迟 (TTFT)",
+    "noSamples": "暂无可测量的流式采样"
+  },
+  "tokens": {
+    "input": "输入",
+    "cacheRead": "缓存读取",
+    "output": "输出",
+    "reasoning": "思考推理",
+    "cacheHitRate": "缓存命中率",
+    "cacheShort": "命中",
+    "reasonShort": "推理"
+  },
+  "table": {
+    "title": "分模型用量与性能明细",
+    "subtitle": "点击表头排序，悬停模型名查看上游每百万 Token 费率，点击行可与上方环形图联动高亮",
+    "clearFilter": "清除高亮",
+    "empty": "该时间范围内暂无模型调用记录",
+    "colModel": "模型",
+    "colTokens": "总 Tokens",
+    "colInputCache": "输入 / 缓存",
+    "colOutput": "输出 / 推理",
+    "colCost": "预估费用",
+    "colReqs": "请求数"
+  },
+  "common": {
+    "requestsCount": "{count} 次请求",
+    "sessionsCount": "{count} 会话"
+  },
+  "footer": {
+    "summary": "已索引 {files} 个 DSH 会话文件（缓存命中 {cached}）· 统计耗时 {ms}ms",
+    "pricing": "价格源：{source}（{models} 模型）"
+  }
+}

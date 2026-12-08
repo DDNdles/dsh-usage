@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "Token Usage",
+    "description": "Local-first DeepSeek Harness token usage sidebar: today / 7D / 30D / all-time totals, per-model breakdown, live upstream LiteLLM price refresh, gradient area chart, model share donut ring, and TPS / TTFT metrics",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": {
+    "nav": "Usage"
+  },
+  "command": {
+    "label": "Token Usage",
+    "description": "Inspect DeepSeek Harness today / 7D / 30D / total token usage, cost, and TPS / TTFT"
+  },
+  "page": {
+    "title": "Token Usage",
+    "subtitle": "DeepSeek Harness local session logs only (never reads prompts), paired with live upstream LiteLLM pricing and incremental indexing"
+  },
+  "periods": {
+    "ariaLabel": "Time range",
+    "day": "Today",
+    "week": "7 Days",
+    "month": "30 Days",
+    "total": "All Time"
+  },
+  "granularity": {
+    "hour": "Hourly",
+    "day": "Daily",
+    "week": "Weekly"
+  },
+  "controls": {
+    "currency": "Currency",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "refreshTooltip": "Incrementally scan DSH session logs and fetch latest upstream LiteLLM model prices",
+    "exactNum": "Exact",
+    "compactNum": "Compact"
+  },
+  "pricing": {
+    "refreshing": "Updating prices…",
+    "upstream": "Live pricing",
+    "cached": "Cached pricing",
+    "stale": "Offline cache",
+    "seed": "Bundled seed",
+    "cardTitle": "Upstream Pricing (TokenTracker / LiteLLM)",
+    "sourceLabel": "Source",
+    "modelsLabel": "Catalog models",
+    "updatedLabel": "Last synced",
+    "latencyLabel": "Fetch latency",
+    "statusLabel": "Status",
+    "matchLabel": "Matcher",
+    "offPeakNote": "DeepSeek time-of-use: {offPeak} off-peak (50% off) / {peak} peak",
+    "freeTag": "Free",
+    "unpricedTag": "Unpriced",
+    "offPeakTag": "Off-peak"
+  },
+  "chart": {
+    "trendTitle": "Token Usage Trend",
+    "costTrendTitle": "Estimated Cost Trend",
+    "donutTitle": "Model Share",
+    "metricSwitch": "Metric",
+    "styleSwitch": "Chart style",
+    "tokens": "Tokens",
+    "cost": "Cost",
+    "area": "Area",
+    "bar": "Bar",
+    "others": "Others",
+    "modelsCount": "{count} models",
+    "empty": "No DSH usage recorded in this period"
+  },
+  "perf": {
+    "sectionLabel": "Performance & cache telemetry",
+    "tpsLabel": "Avg Throughput (TPS)",
+    "decodeSub": "Decode {speed} tok/s · {count} samples",
+    "samplesOnly": "{count} qualifying samples",
+    "ttftLabel": "Avg First Token (TTFT)",
+    "noSamples": "No streaming timing samples yet"
+  },
+  "tokens": {
+    "input": "Input",
+    "cacheRead": "Cache Read",
+    "output": "Output",
+    "reasoning": "Reasoning",
+    "cacheHitRate": "Cache Hit Rate",
+    "cacheShort": "Hit",
+    "reasonShort": "Think"
+  },
+  "table": {
+    "title": "Model Breakdown & Performance",
+    "subtitle": "Click column headers to sort, hover a model name for per-MTok rates, or click a row to highlight it in the ring chart",
+    "clearFilter": "Clear highlight",
+    "empty": "No model calls recorded in this time window",
+    "colModel": "Model",
+    "colTokens": "Total Tokens",
+    "colInputCache": "Input / Cache",
+    "colOutput": "Output / Think",
+    "colCost": "Est. Cost",
+    "colReqs": "Requests"
+  },
+  "common": {
+    "requestsCount": "{count} reqs",
+    "sessionsCount": "{count} sessions"
+  },
+  "footer": {
+    "summary": "Indexed {files} DSH session logs ({cached} cached) · {ms}ms",
+    "pricing": "Pricing: {source} ({models} models)"
+  }
+}

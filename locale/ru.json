@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "title": "Расход токенов",
+    "description": "Локальная боковая панель учёта токенов только для DeepSeek Harness: сегодня / 7д / 30д / всего, статистика по моделям, обновление цен LiteLLM, градиентный график, кольцевая диаграмма и TPS / TTFT",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": { "nav": "Токены" },
+  "command": { "label": "Расход токенов", "description": "Показать расход токенов, стоимость и TPS / TTFT в DeepSeek Harness" },
+  "page": {
+    "title": "Расход токенов",
+    "subtitle": "Только локальные журналы DeepSeek Harness (без чтения промптов), актуальные цены LiteLLM и инкрементальный кэш"
+  },
+  "periods": { "ariaLabel": "Период", "day": "Сегодня", "week": "7 дней", "month": "30 дней", "total": "Всего" },
+  "granularity": { "hour": "По часам", "day": "По дням", "week": "По неделям" },
+  "controls": {
+    "currency": "Валюта",
+    "refresh": "Обновить",
+    "refreshing": "Обновление…",
+    "refreshTooltip": "Инкрементальное сканирование сессий DSH и загрузка свежих цен LiteLLM",
+    "exactNum": "Точно",
+    "compactNum": "Кратко"
+  },
+  "pricing": {
+    "refreshing": "Обновление цен…",
+    "upstream": "Свежие цены",
+    "cached": "Кэш цен",
+    "stale": "Офлайн-кэш",
+    "seed": "Базовые цены",
+    "cardTitle": "Источник цен (TokenTracker / LiteLLM)",
+    "sourceLabel": "Источник",
+    "modelsLabel": "Моделей",
+    "updatedLabel": "Обновлено",
+    "latencyLabel": "Задержка",
+    "statusLabel": "Статус",
+    "matchLabel": "Правило",
+    "offPeakNote": "Тариф DeepSeek: {offPeak} вне пика (-50%) / {peak} пик",
+    "freeTag": "Бесплатно",
+    "unpricedTag": "Без цены",
+    "offPeakTag": "Вне пика"
+  },
+  "chart": {
+    "trendTitle": "Динамика токенов",
+    "costTrendTitle": "Динамика затрат",
+    "donutTitle": "Доли моделей",
+    "metricSwitch": "Метрика",
+    "styleSwitch": "Вид",
+    "tokens": "Токены",
+    "cost": "Затраты",
+    "area": "Градиент",
+    "bar": "Столбцы",
+    "others": "Прочие",
+    "modelsCount": "{count} моделей",
+    "empty": "Нет данных DSH за этот период"
+  },
+  "perf": {
+    "sectionLabel": "Производительность и кэш",
+    "tpsLabel": "Средняя скорость (TPS)",
+    "decodeSub": "Декодирование {speed} tok/s · {count} замеров",
+    "samplesOnly": "{count} замеров",
+    "ttftLabel": "Первый токен (TTFT)",
+    "noSamples": "Нет потоковых замеров"
+  },
+  "tokens": {
+    "input": "Вход",
+    "cacheRead": "Чтение кэша",
+    "output": "Выход",
+    "reasoning": "Рассуждение",
+    "cacheHitRate": "Попадания в кэш",
+    "cacheShort": "Кэш",
+    "reasonShort": "Мысли"
+  },
+  "table": {
+    "title": "Статистика по моделям и скорость",
+    "subtitle": "Нажмите заголовок для сортировки, наведите на модель для тарифов или выберите строку",
+    "clearFilter": "Сбросить",
+    "empty": "Нет вызовов моделей за период",
+    "colModel": "Модель",
+    "colTokens": "Всего токенов",
+    "colInputCache": "Вход / Кэш",
+    "colOutput": "Выход / Мысли",
+    "colCost": "Оценка",
+    "colReqs": "Запросы"
+  },
+  "common": { "requestsCount": "{count} запр.", "sessionsCount": "{count} сессий" },
+  "footer": {
+    "summary": "Проиндексировано {files} файлов DSH (кэш {cached}) · {ms}мс",
+    "pricing": "Цены: {source} ({models} моделей)"
+  }
+}
