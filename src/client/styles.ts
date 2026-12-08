@@ -64,7 +64,7 @@ export const USAGE_CSS = `
   padding-top: 28px;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
 }
@@ -95,24 +95,11 @@ export const USAGE_CSS = `
   color: var(--dsw-alias-label-primary);
 }
 
-.du-subtitle {
-  margin: 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
-}
-
 .du-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.du-pricing-pill {
-  display: inline-flex;
-  align-items: center;
-  cursor: default;
 }
 
 .du-seg-compact [role='tab'] {
@@ -314,10 +301,15 @@ export const USAGE_CSS = `
   .du-charts-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .du-trend-wrap {
+    flex: none;
+    height: 248px;
+  }
 }
 
 .du-chart-empty {
-  height: 224px;
+  flex: 1;
+  min-height: 240px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -329,11 +321,15 @@ export const USAGE_CSS = `
 .du-trend-wrap {
   position: relative;
   width: 100%;
+  flex: 1;
+  min-height: 248px;
 }
 
 .du-trend-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
   overflow: visible;
 }
@@ -458,14 +454,15 @@ export const USAGE_CSS = `
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 12px;
   flex: 1;
 }
 
 .du-donut-stage {
   position: relative;
-  width: 188px;
-  height: 188px;
+  width: 168px;
+  height: 168px;
   flex: none;
 }
 
@@ -482,7 +479,7 @@ export const USAGE_CSS = `
 
 .du-donut-center {
   position: absolute;
-  inset: 28px;
+  inset: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -493,7 +490,7 @@ export const USAGE_CSS = `
 }
 
 .du-donut-center-label {
-  max-width: 118px;
+  max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -502,14 +499,14 @@ export const USAGE_CSS = `
 }
 
 .du-donut-center-value {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 24px;
+  line-height: 22px;
   color: var(--dsw-alias-label-primary);
 }
 
 .du-donut-center-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--dsw-alias-label-secondary);
 }
 
@@ -520,7 +517,7 @@ export const USAGE_CSS = `
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .du-legend-row {
@@ -529,7 +526,7 @@ export const USAGE_CSS = `
   grid-template-columns: 8px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border: 0;
   border-radius: var(--dsw-radius-sm, 8px);
   background: transparent;
@@ -582,14 +579,14 @@ export const USAGE_CSS = `
   color: var(--dsw-alias-label-secondary);
 }
 
-/* Telemetry Strip (TPS, TTFT, Cache Composition) */
+/* Telemetry Strip (TPS & TTFT) */
 .du-telemetry-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 680px) {
   .du-telemetry-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -640,53 +637,9 @@ export const USAGE_CSS = `
   color: var(--dsw-alias-label-tertiary);
 }
 
-.du-composition-bar {
-  display: flex;
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--dsw-alias-bg-module-platform);
-  gap: 1.5px;
-  margin: 4px 0 2px;
-}
-
-.du-comp-seg {
-  height: 100%;
-  min-width: 2px;
-}
-
-.du-comp-seg.is-cache, .du-dot.is-cache { background: #14B8A6; }
-.du-comp-seg.is-input, .du-dot.is-input { background: #3A7BE0; }
-.du-comp-seg.is-output, .du-dot.is-output { background: #6366F1; }
-.du-comp-seg.is-reasoning, .du-dot.is-reasoning { background: #F59E0B; }
-
-.du-comp-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 11.5px;
-  line-height: 16px;
-  color: var(--dsw-alias-label-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.du-comp-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.du-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
 /* Per-model breakdown table */
 .du-table-card {
-  padding-bottom: 10px;
+  padding-bottom: 12px;
 }
 
 .du-table-actions {
@@ -697,13 +650,14 @@ export const USAGE_CSS = `
 
 .du-table-scroll {
   overflow-x: auto;
-  margin: 0 -20px;
-  padding: 0 20px;
+  margin: 0 -10px;
+  padding: 0;
 }
 
 .du-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 12.5px;
 }
 
@@ -719,7 +673,11 @@ export const USAGE_CSS = `
 
 .du-table thead th.du-col-model {
   text-align: left;
-  padding-left: 0;
+  padding-left: 10px;
+}
+
+.du-table thead th:last-child {
+  padding-right: 10px;
 }
 
 .du-sort-btn {
@@ -746,31 +704,49 @@ export const USAGE_CSS = `
 
 .du-row {
   cursor: pointer;
-  transition: background-color 120ms ease, opacity 140ms ease;
+  transition: opacity 140ms ease;
 }
 
 .du-row td {
   padding: 11px 8px;
   border-bottom: 0.5px solid var(--dsw-alias-border-l2);
   vertical-align: middle;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.du-row td:first-child {
+  padding-left: 10px;
+  border-top-left-radius: var(--dsw-radius-md, 10px);
+  border-bottom-left-radius: var(--dsw-radius-md, 10px);
+}
+
+.du-row td:last-child {
+  padding-right: 10px;
+  border-top-right-radius: var(--dsw-radius-md, 10px);
+  border-bottom-right-radius: var(--dsw-radius-md, 10px);
 }
 
 .du-row:last-child td {
-  border-bottom: 0;
-}
-
-.du-row td.du-col-model {
-  padding-left: 0;
+  border-bottom-color: transparent;
 }
 
 @media (hover: hover) {
   .du-row:hover td {
     background: var(--dsw-alias-interactive-bg-hover);
+    border-bottom-color: transparent;
+  }
+  .du-row:has(+ .du-row:hover) td {
+    border-bottom-color: transparent;
   }
 }
 
 .du-row.is-selected td {
   background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 7%, transparent);
+  border-bottom-color: transparent;
+}
+
+.du-row:has(+ .du-row.is-selected) td {
+  border-bottom-color: transparent;
 }
 
 .du-row.is-dimmed {
@@ -783,6 +759,39 @@ export const USAGE_CSS = `
   gap: 7px;
   flex-wrap: wrap;
   min-width: 150px;
+}
+
+.du-model-cell .du-price-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border: 0.75px solid transparent;
+  box-shadow: none;
+}
+
+.du-model-cell .du-price-badge.is-free {
+  background: color-mix(in srgb, #10B981 9%, transparent);
+  border-color: color-mix(in srgb, #10B981 30%, transparent);
+  color: var(--dsw-alias-state-success-primary, #059669);
+}
+
+.du-model-cell .du-price-badge.is-offpeak {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 8%, transparent);
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 28%, transparent);
+  color: var(--dsw-alias-brand-primary, #3A7BE0);
+}
+
+.du-model-cell .du-price-badge.is-unpriced {
+  background: transparent;
+  border-color: var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-tertiary);
 }
 
 .du-model-name {
@@ -881,18 +890,6 @@ div:has(> .du-hover-card) {
 .du-hover-err {
   font-size: 11px;
   color: var(--dsw-alias-state-error-primary);
-}
-
-/* Footer */
-.du-footer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  font-size: 11.5px;
-  line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
-  padding: 2px 4px 8px;
 }
 
 /* Loading skeletons */

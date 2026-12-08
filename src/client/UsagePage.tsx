@@ -26,7 +26,6 @@ import {
   formatCurrency,
   formatPercent,
   formatRatePerMTok,
-  formatTimeAgo,
   formatTokensCompact,
   formatTokensExact,
   formatTps,
@@ -101,13 +100,6 @@ function currentTzOffsetMinutes(): number {
   return -new Date().getTimezoneOffset();
 }
 
-function pricingBadgeTone(source: string | undefined, hasError: boolean) {
-  if (hasError) return 'warning' as const;
-  if (source === 'upstream') return 'success' as const;
-  if (source === 'disk-cache') return 'info' as const;
-  return 'neutral' as const;
-}
-
 export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
   const [snapshot, setSnapshot] = useState<UsageDashboardSnapshot | null>(() =>
     loadInitialSnapshot(),
@@ -120,11 +112,9 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('tokens');
   const [sortDesc, setSortDesc] = useState(true);
-  const [exactTokens, setExactTokens] = useState(false);
 
   const [loading, setLoading] = useState(snapshot === null);
   const [refreshing, setRefreshing] = useState(false);
-  const [pricingRefreshing, setPricingRefreshing] = useState(false);
   const [error, setError] = useState('');
   const mountedRef = useRef(true);
 
@@ -163,7 +153,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
         setLoading(false);
 
         // Background upstream LiteLLM pricing refresh on every open (non-blocking).
-        setPricingRefreshing(true);
         try {
           const repriced = await rpc<UsageDashboardSnapshot>(
             ctx,
@@ -176,8 +165,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
           setSnapshot(repriced);
         } catch {
           // Offline / upstream timeout keeps cached prices cleanly without surfacing a hard error.
-        } finally {
-          if (mountedRef.current) setPricingRefreshing(false);
         }
       } catch (cause) {
         if (!mountedRef.current || controller.signal.aborted) return;
@@ -195,7 +182,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
   const handleManualRefresh = useCallback(async () => {
     if (refreshing) return;
     setRefreshing(true);
-    setPricingRefreshing(true);
     setError('');
     try {
       const fresh = await rpc<UsageDashboardSnapshot>(ctx, 'refresh', {
@@ -212,7 +198,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
     } finally {
       if (mountedRef.current) {
         setRefreshing(false);
-        setPricingRefreshing(false);
       }
     }
   }, [ctx, refreshing]);
@@ -271,23 +256,7 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
     [sortKey],
   );
 
-  const fmtTok = useCallback(
-    (value: number) => (exactTokens ? formatTokensExact(value) : formatTokensCompact(value)),
-    [exactTokens],
-  );
-
-  const pricing = snapshot?.pricing;
-  const stats = snapshot?.stats;
-
-  const pricingLabel = pricingRefreshing
-    ? t('pricing.refreshing')
-    : pricing?.source === 'upstream'
-      ? t('pricing.upstream')
-      : pricing?.source === 'disk-cache'
-        ? t('pricing.cached')
-        : pricing?.source === 'stale-cache'
-          ? t('pricing.stale')
-          : t('pricing.seed');
+  const fmtTok = useCallback((value: number) => formatTokensCompact(value), []);
 
   return (
     <div className="du-page" data-testid="dsh-usage-page">
@@ -298,48 +267,10 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
             <div className="du-head-copy">
               <div className="du-title-row">
                 <h1 className="du-title">{t('page.title')}</h1>
-                <Tag tone="outline">DeepSeek Harness</Tag>
               </div>
-              <p className="du-subtitle">{t('page.subtitle')}</p>
             </div>
 
             <div className="du-toolbar">
-              {pricing && (
-                <HoverCard
-                  inline
-                  variant="compact"
-                  anchor={
-                    <span className="du-pricing-pill">
-                      <Tag tone={pricingBadgeTone(pricing.source, Boolean(pricing.refreshError))}>
-                        {pricingLabel}
-                      </Tag>
-                    </span>
-                  }
-                  content={
-                    <div className="du-hover-card">
-                      <div className="du-hover-title">{t('pricing.cardTitle')}</div>
-                      <div className="du-hover-kv">
-                        <span>{t('pricing.sourceLabel')}</span>
-                        <code>{pricing.source}</code>
-                        <span>{t('pricing.modelsLabel')}</span>
-                        <span className="du-num">{pricing.knownModels.toLocaleString()}</span>
-                        <span>{t('pricing.updatedLabel')}</span>
-                        <span>{formatTimeAgo(pricing.fetchedAt)}</span>
-                        {pricing.lastRefreshMs != null && (
-                          <>
-                            <span>{t('pricing.latencyLabel')}</span>
-                            <span className="du-num">{pricing.lastRefreshMs}ms</span>
-                          </>
-                        )}
-                      </div>
-                      {pricing.refreshError && (
-                        <div className="du-hover-err">{pricing.refreshError}</div>
-                      )}
-                    </div>
-                  }
-                />
-              )}
-
               <SegmentedControl
                 id="du-currency-control"
                 label={t('controls.currency')}
@@ -415,10 +346,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                       <div
                         className="du-period-tokens du-num"
                         title={formatTokensExact(data.tokens.total)}
-                        onDoubleClick={(e) => {
-                          e.stopPropagation();
-                          setExactTokens((prev) => !prev);
-                        }}
                       >
                         {fmtTok(data.tokens.total)}
                       </div>
@@ -548,63 +475,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                       : t('perf.noSamples')}
                   </div>
                 </div>
-
-                <div className="du-card du-metric-card">
-                  <div className="du-metric-head">
-                    <span className="du-metric-label">{t('tokens.cacheHitRate')}</span>
-                    <Tag tone="quiet">{formatPercent(activePeriod.cacheHitRate, 1)}</Tag>
-                  </div>
-                  <div className="du-composition-bar" aria-hidden="true">
-                    {activePeriod.tokens.total > 0 && (
-                      <>
-                        <span
-                          className="du-comp-seg is-cache"
-                          style={{
-                            width: `${(activePeriod.tokens.cacheRead / activePeriod.tokens.total) * 100}%`,
-                          }}
-                        />
-                        <span
-                          className="du-comp-seg is-input"
-                          style={{
-                            width: `${((activePeriod.tokens.input + activePeriod.tokens.cacheWrite) / activePeriod.tokens.total) * 100}%`,
-                          }}
-                        />
-                        <span
-                          className="du-comp-seg is-output"
-                          style={{
-                            width: `${(activePeriod.tokens.output / activePeriod.tokens.total) * 100}%`,
-                          }}
-                        />
-                        <span
-                          className="du-comp-seg is-reasoning"
-                          style={{
-                            width: `${(activePeriod.tokens.reasoning / activePeriod.tokens.total) * 100}%`,
-                          }}
-                        />
-                      </>
-                    )}
-                  </div>
-                  <div className="du-comp-legend">
-                    <span>
-                      <i className="du-dot is-cache" />
-                      {t('tokens.cacheRead')} {fmtTok(activePeriod.tokens.cacheRead)}
-                    </span>
-                    <span>
-                      <i className="du-dot is-input" />
-                      {t('tokens.input')} {fmtTok(activePeriod.tokens.input)}
-                    </span>
-                    <span>
-                      <i className="du-dot is-output" />
-                      {t('tokens.output')} {fmtTok(activePeriod.tokens.output)}
-                    </span>
-                    {activePeriod.tokens.reasoning > 0 && (
-                      <span>
-                        <i className="du-dot is-reasoning" />
-                        {t('tokens.reasoning')} {fmtTok(activePeriod.tokens.reasoning)}
-                      </span>
-                    )}
-                  </div>
-                </div>
               </section>
 
               {/* 4. Per-Model Breakdown Table with Pricing & TPS/TTFT */}
@@ -612,10 +482,9 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                 <div className="du-card-head">
                   <div>
                     <h2 className="du-card-title">{t('table.title')}</h2>
-                    <p className="du-card-desc">{t('table.subtitle')}</p>
                   </div>
-                  <div className="du-table-actions">
-                    {selectedModel && (
+                  {selectedModel && (
+                    <div className="du-table-actions">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -623,15 +492,8 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                       >
                         {t('table.clearFilter')}
                       </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setExactTokens((prev) => !prev)}
-                    >
-                      {exactTokens ? t('controls.compactNum') : t('controls.exactNum')}
-                    </Button>
-                  </div>
+                    </div>
+                  )}
                 </div>
 
                 {sortedModels.length === 0 ? (
@@ -714,26 +576,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                   </div>
                 )}
               </section>
-
-              {/* Compact Performance & Provenance Footer */}
-              {stats && pricing && (
-                <footer className="du-footer">
-                  <span>
-                    {t('footer.summary', {
-                      files: stats.totalFiles,
-                      cached: stats.cachedFiles,
-                      ms: stats.totalMs.toFixed(1),
-                    })}
-                  </span>
-                  <span>·</span>
-                  <span>
-                    {t('footer.pricing', {
-                      source: pricing.source,
-                      models: pricing.knownModels,
-                    })}
-                  </span>
-                </footer>
-              )}
             </>
           ) : null}
         </div>
@@ -828,10 +670,20 @@ function ModelTableRow({
             anchor={<span className="du-model-name">{row.model}</span>}
             content={pricingCard}
           />
-          {row.pricing.status === 'free' && <Tag tone="success">{t('pricing.freeTag')}</Tag>}
-          {row.pricing.status === 'unpriced' && <Tag tone="quiet">{t('pricing.unpricedTag')}</Tag>}
+          {row.pricing.status === 'free' && (
+            <Tag tone="success" className="du-price-badge is-free">
+              {t('pricing.freeTag')}
+            </Tag>
+          )}
+          {row.pricing.status === 'unpriced' && (
+            <Tag tone="quiet" className="du-price-badge is-unpriced">
+              {t('pricing.unpricedTag')}
+            </Tag>
+          )}
           {row.pricing.timePriced && row.offPeakRequests > 0 && (
-            <Tag tone="info">{t('pricing.offPeakTag')}</Tag>
+            <Tag tone="info" className="du-price-badge is-offpeak">
+              {t('pricing.offPeakTag')}
+            </Tag>
           )}
         </div>
       </td>

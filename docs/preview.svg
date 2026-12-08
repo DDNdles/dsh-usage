@@ -20,10 +20,10 @@
   <!-- Right Main Usage Page -->
   <rect x="156" y="18" width="466" height="264" rx="12" fill="#FFFFFF" stroke="#D5DFF8" stroke-width="1.4" />
   <text x="172" y="40" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Token Usage</text>
-  <rect x="256" y="29" width="70" height="15" rx="7.5" fill="#F1F5F9" />
-  <text x="291" y="39.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8.5" fill="#475569">DSH Local</text>
-  <rect x="466" y="27" width="78" height="18" rx="9" fill="#ECFDF5" stroke="#A7F3D0" />
-  <text x="505" y="39" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" font-weight="600" fill="#047857">Live Pricing</text>
+  <rect x="468" y="27" width="76" height="18" rx="7" fill="#F1F5F9" />
+  <rect x="470" y="29" width="36" height="14" rx="5" fill="#FFFFFF" />
+  <text x="488" y="39" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8" font-weight="600" fill="#0F172A">USD</text>
+  <text x="524" y="39" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8" fill="#64748B">CNY</text>
   <rect x="550" y="27" width="56" height="18" rx="7" fill="#F8FAFC" stroke="#E2E8F0" />
   <text x="578" y="39" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" fill="#334155">Refresh ↻</text>
 
@@ -66,17 +66,13 @@
   <circle cx="524" cy="176" r="32" stroke="#6366F1" stroke-width="11" stroke-dasharray="32 201" stroke-dashoffset="-166" transform="rotate(-90 524 176)" />
   <text x="524" y="179" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700" fill="#0F172A">55%</text>
 
-  <rect x="172" y="238" width="138" height="32" rx="8" fill="#F8FAFC" stroke="#E5E9F5" />
-  <text x="182" y="251" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" fill="#64748B">Avg Speed (TPS)</text>
-  <text x="182" y="264" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" fill="#0F172A">87.3 tok/s</text>
+  <rect x="172" y="238" width="212" height="32" rx="8" fill="#F8FAFC" stroke="#E5E9F5" />
+  <text x="184" y="251" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" fill="#64748B">Avg Speed (TPS)</text>
+  <text x="184" y="264" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" fill="#0F172A">87.3 tok/s</text>
 
-  <rect x="318" y="238" width="138" height="32" rx="8" fill="#F8FAFC" stroke="#E5E9F5" />
-  <text x="328" y="251" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" fill="#64748B">First Token (TTFT)</text>
-  <text x="328" y="264" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" fill="#0F172A">P50 1.42s</text>
-
-  <rect x="464" y="238" width="142" height="32" rx="8" fill="#F8FAFC" stroke="#E5E9F5" />
-  <text x="474" y="251" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" fill="#64748B">Incremental Cache</text>
-  <text x="474" y="264" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" fill="#1D4ED8">0.4ms · 174/174</text>
+  <rect x="394" y="238" width="212" height="32" rx="8" fill="#F8FAFC" stroke="#E5E9F5" />
+  <text x="406" y="251" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="8.5" fill="#64748B">First Token (TTFT)</text>
+  <text x="406" y="264" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700" fill="#0F172A">P50 1.42s · P95 4.80s</text>
 
   <defs>
     <linearGradient id="du_pv_en_blue" x1="0" y1="0" x2="1" y2="1">

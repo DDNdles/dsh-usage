@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ModelBreakdownRow, SeriesBucket } from '../core/types.js';
 import {
   OTHER_SLICE_COLOR,
@@ -114,15 +114,41 @@ export function GradientTrendChart({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [box, setBox] = useState({ width: 520, height: 280 });
 
-  const width = 560;
-  const height = 224;
-  const padLeft = 52;
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const applySize = (w: number, h: number) => {
+      const nextW = Math.max(240, Math.round(w));
+      const nextH = Math.max(200, Math.round(h));
+      setBox((prev) =>
+        Math.abs(prev.width - nextW) <= 1 && Math.abs(prev.height - nextH) <= 1
+          ? prev
+          : { width: nextW, height: nextH },
+      );
+    };
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) applySize(rect.width, rect.height);
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width: w, height: h } = entry.contentRect;
+      if (w > 0 && h > 0) applySize(w, h);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const width = box.width;
+  const height = box.height;
+  const padLeft = 56;
   const padRight = 14;
   const padTop = 14;
-  const padBottom = 30;
-  const plotW = width - padLeft - padRight;
-  const plotH = height - padTop - padBottom;
+  const padBottom = 26;
+  const plotW = Math.max(100, width - padLeft - padRight);
+  const plotH = Math.max(100, height - padTop - padBottom);
   const baselineY = padTop + plotH;
 
   const values = useMemo(
@@ -204,6 +230,7 @@ export function GradientTrendChart({
 
   return (
     <div
+      ref={wrapRef}
       className="du-trend-wrap"
       onMouseLeave={() => setHoverIdx(null)}
       data-testid="gradient-trend-chart"
@@ -512,11 +539,11 @@ export function ModelDonutChart({
     );
   }
 
-  const size = 196;
+  const size = 176;
   const cx = size / 2;
   const cy = size / 2;
-  const r = 74;
-  const strokeWidth = 22;
+  const r = 66;
+  const strokeWidth = 20;
   const circumference = 2 * Math.PI * r;
   const gap = slices.length > 1 ? 2.6 : 0;
 

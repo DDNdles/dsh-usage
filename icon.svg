@@ -1,14 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#EFF5FF" />
-  <circle cx="32" cy="32" r="17" stroke="#CBD9F5" stroke-width="5.5" />
-  <path d="M32 15 A17 17 0 0 1 48.2 37.2" stroke="url(#du_icon_g1)" stroke-width="5.5" stroke-linecap="round" />
-  <path d="M45.8 41.8 A17 17 0 0 1 20.4 44.4" stroke="#14B8A6" stroke-width="5.5" stroke-linecap="round" />
-  <path d="M23 35.5 L28.5 30 L33 33.5 L41 25" stroke="#1F5FC9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="41" cy="25" r="2.6" fill="#3A7BE0" />
-  <defs>
-    <linearGradient id="du_icon_g1" x1="32" y1="15" x2="49" y2="38" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#5AA5FF" />
-      <stop offset="1" stop-color="#1F5FC9" />
-    </linearGradient>
-  </defs>
+  <circle cx="32" cy="32" r="21" stroke="#93b4eb" stroke-width="4.6" />
+  <path d="M32 11 A21 21 0 0 1 51.73 39.18" stroke="#1f5fc9" stroke-width="4.6" stroke-linecap="round" />
+  <path d="M47.61 46.05 A21 21 0 0 1 17.95 47.61" stroke="#3a7be0" stroke-width="4.6" stroke-linecap="round" />
+  <path d="M21.5 37 L28 30.5 L33.5 34.5 L42 25.5" stroke="#1f5fc9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="42" cy="25.5" r="3.4" fill="#3a7be0" />
 </svg>
