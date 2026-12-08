@@ -466,7 +466,7 @@ export const USAGE_CSS = `
 
 .du-donut-center {
   position: absolute;
-  inset: 24px;
+  inset: 34px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -474,26 +474,37 @@ export const USAGE_CSS = `
   text-align: center;
   pointer-events: none;
   gap: 2px;
+  overflow: hidden;
 }
 
 .du-donut-center-label {
-  max-width: 112px;
+  max-width: 76px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 14px;
   color: var(--dsw-alias-label-tertiary);
 }
 
 .du-donut-center-value {
-  font-size: 18px;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 22px;
+  line-height: 21px;
   color: var(--dsw-alias-label-primary);
 }
 
 .du-donut-center-sub {
-  font-size: 11px;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 14px;
   color: var(--dsw-alias-label-secondary);
 }
 
@@ -566,19 +577,23 @@ export const USAGE_CSS = `
 
 /* Activity Heatmap */
 .du-heatmap-card {
-  gap: 12px;
+  gap: 10px;
+  overflow: visible;
 }
 
 .du-heatmap-wrap {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  overflow: visible;
 }
 
 .du-heatmap-stage {
   position: relative;
   width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   padding-bottom: 2px;
 }
 
@@ -633,24 +648,35 @@ export const USAGE_CSS = `
 
 .du-heatmap-tooltip {
   position: absolute;
-  z-index: 25;
-  min-width: 176px;
+  z-index: 30;
+  min-width: 184px;
   padding: 9px 11px;
   border-radius: var(--dsw-radius-lg, 12px);
   border: 0.5px solid var(--dsw-alias-border-l2);
   background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-base));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   pointer-events: none;
   display: flex;
   flex-direction: column;
   gap: 5px;
   font-size: 12px;
   line-height: 17px;
-  transform: translate(12px, -6px);
 }
 
-.du-heatmap-tooltip.is-left {
-  transform: translate(calc(-100% - 12px), -6px);
+.du-heatmap-tooltip.is-right.is-below {
+  transform: translate(10px, 0);
+}
+
+.du-heatmap-tooltip.is-left.is-below {
+  transform: translate(calc(-100% - 10px), 0);
+}
+
+.du-heatmap-tooltip.is-right.is-above {
+  transform: translate(10px, -100%);
+}
+
+.du-heatmap-tooltip.is-left.is-above {
+  transform: translate(calc(-100% - 10px), -100%);
 }
 
 .du-hm-tip-body {
@@ -676,18 +702,9 @@ export const USAGE_CSS = `
 .du-heatmap-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  justify-content: flex-end;
   font-size: 11.5px;
   color: var(--dsw-alias-label-tertiary);
-}
-
-.du-heatmap-stats {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 .du-heatmap-legend {

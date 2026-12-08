@@ -712,7 +712,8 @@ const HEATMAP_CELL = 11.5;
 const HEATMAP_GAP = 3;
 const HEATMAP_PITCH = HEATMAP_CELL + HEATMAP_GAP;
 const HEATMAP_PAD_LEFT = 28;
-const HEATMAP_PAD_TOP = 18;
+const HEATMAP_PAD_RIGHT = 16;
+const HEATMAP_PAD_TOP = 20;
 
 export function UsageHeatmap({
   heatmap,
@@ -723,10 +724,17 @@ export function UsageHeatmap({
   currency: CurrencyCode;
   t: Translator;
 }) {
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [hoverState, setHoverState] = useState<{
+    idx: number;
+    x: number;
+    y: number;
+    onLeft: boolean;
+    above: boolean;
+  } | null>(null);
   const days = heatmap.days;
   const weekCount = Math.max(1, Math.ceil(days.length / 7));
-  const svgW = HEATMAP_PAD_LEFT + weekCount * HEATMAP_PITCH + 2;
+  const svgW = HEATMAP_PAD_LEFT + weekCount * HEATMAP_PITCH + HEATMAP_PAD_RIGHT;
   const svgH = HEATMAP_PAD_TOP + 7 * HEATMAP_PITCH + 2;
 
   const monthLabels = useMemo(() => {
@@ -735,7 +743,6 @@ export function UsageHeatmap({
     let lastMonth = -1;
     let lastWeek = -10;
     for (let w = 0; w < weekCount; w += 1) {
-      // Find first day in this week column
       const day = days[w * 7];
       if (!day) continue;
       const month = Number(day.date.slice(5, 7));
@@ -760,20 +767,31 @@ export function UsageHeatmap({
     ];
   }, [t]);
 
-  const hoveredDay: HeatmapDay | undefined = hoverIdx !== null ? days[hoverIdx] : undefined;
-  const hoverCol = hoverIdx !== null ? Math.floor(hoverIdx / 7) : 0;
-  const hoverRow = hoverIdx !== null ? hoverIdx % 7 : 0;
-  const hoverXRatio = (HEATMAP_PAD_LEFT + hoverCol * HEATMAP_PITCH + HEATMAP_CELL / 2) / svgW;
-  const hoverYRatio = (HEATMAP_PAD_TOP + hoverRow * HEATMAP_PITCH) / svgH;
-  const tooltipOnLeft = hoverXRatio > 0.62;
+  const handleCellEnter = (idx: number, row: number, el: SVGRectElement) => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const cellRect = el.getBoundingClientRect();
+    const cx = cellRect.left - wrapRect.left + cellRect.width / 2;
+    const above = row >= 3;
+    const y = above
+      ? cellRect.top - wrapRect.top - 8
+      : cellRect.bottom - wrapRect.top + 8;
+    const onLeft = cx > wrapRect.width * 0.58;
+    setHoverState({ idx, x: cx, y, onLeft, above });
+  };
+
+  const hoveredDay: HeatmapDay | undefined =
+    hoverState !== null ? days[hoverState.idx] : undefined;
 
   return (
     <div
+      ref={wrapRef}
       className="du-heatmap-wrap"
-      onMouseLeave={() => setHoverIdx(null)}
+      onMouseLeave={() => setHoverState(null)}
       data-testid="usage-heatmap"
     >
-      <div className="du-heatmap-stage">
+      <div className="du-heatmap-stage" onScroll={() => setHoverState(null)}>
         <svg
           className="du-heatmap-svg"
           viewBox={`0 0 ${svgW} ${svgH}`}
@@ -784,7 +802,7 @@ export function UsageHeatmap({
             <text
               key={`${m.week}-${m.text}`}
               x={HEATMAP_PAD_LEFT + m.week * HEATMAP_PITCH}
-              y={11}
+              y={13}
               className="du-heatmap-label"
             >
               {m.text}
@@ -808,7 +826,7 @@ export function UsageHeatmap({
             const row = idx % 7;
             const x = HEATMAP_PAD_LEFT + col * HEATMAP_PITCH;
             const y = HEATMAP_PAD_TOP + row * HEATMAP_PITCH;
-            const isHovered = hoverIdx === idx;
+            const isHovered = hoverState?.idx === idx;
             return (
               <rect
                 key={day.date}
@@ -818,68 +836,49 @@ export function UsageHeatmap({
                 height={HEATMAP_CELL}
                 rx={2.6}
                 className={`du-heatmap-cell du-hm-l${day.level}${isHovered ? ' is-hovered' : ''}`}
-                onMouseEnter={() => setHoverIdx(idx)}
+                onMouseEnter={(e) => handleCellEnter(idx, row, e.currentTarget)}
               />
             );
           })}
         </svg>
-
-        {hoveredDay && (
-          <div
-            className={`du-heatmap-tooltip ${tooltipOnLeft ? 'is-left' : 'is-right'}`}
-            style={{
-              left: `${(hoverXRatio * 100).toFixed(2)}%`,
-              top: `${Math.max(0, hoverYRatio * 100).toFixed(2)}%`,
-            }}
-            role="status"
-          >
-            <div className="du-tip-head">
-              <span className="du-tip-title du-num">{hoveredDay.date}</span>
-              {hoveredDay.requests > 0 && (
-                <span className="du-tip-reqs">
-                  {t('common.requestsCount', { count: hoveredDay.requests })}
-                </span>
-              )}
-            </div>
-            {hoveredDay.tokens > 0 ? (
-              <div className="du-hm-tip-body">
-                <div className="du-hm-tip-main">
-                  <span className="du-num du-strong">{formatTokensExact(hoveredDay.tokens)}</span>
-                  <span className="du-tip-cost du-num">
-                    {formatCurrency(hoveredDay.costUsd, currency)}
-                  </span>
-                </div>
-                <div className="du-hm-tip-sub">
-                  {t('common.sessionsCount', { count: hoveredDay.sessions })}
-                </div>
-              </div>
-            ) : (
-              <div className="du-hm-tip-empty">{t('heatmap.noActivity')}</div>
-            )}
-          </div>
-        )}
       </div>
 
-      <div className="du-heatmap-foot">
-        <div className="du-heatmap-stats du-num">
-          <span>{t('heatmap.activeDays', { count: heatmap.activeDays })}</span>
-          <span>·</span>
-          <span>{t('heatmap.currentStreak', { count: heatmap.currentStreak })}</span>
-          <span>·</span>
-          <span>{t('heatmap.longestStreak', { count: heatmap.longestStreak })}</span>
-          {heatmap.peakDate && heatmap.peakTokens > 0 && (
-            <>
-              <span>·</span>
-              <span>
-                {t('heatmap.peakDay', {
-                  date: heatmap.peakDate.slice(5),
-                  tokens: formatTokensCompact(heatmap.peakTokens),
-                })}
+      {hoveredDay && hoverState && (
+        <div
+          className={`du-heatmap-tooltip ${hoverState.onLeft ? 'is-left' : 'is-right'} ${hoverState.above ? 'is-above' : 'is-below'}`}
+          style={{
+            left: `${hoverState.x.toFixed(1)}px`,
+            top: `${hoverState.y.toFixed(1)}px`,
+          }}
+          role="status"
+        >
+          <div className="du-tip-head">
+            <span className="du-tip-title du-num">{hoveredDay.date}</span>
+            {hoveredDay.requests > 0 && (
+              <span className="du-tip-reqs">
+                {t('common.requestsCount', { count: hoveredDay.requests })}
               </span>
-            </>
+            )}
+          </div>
+          {hoveredDay.tokens > 0 ? (
+            <div className="du-hm-tip-body">
+              <div className="du-hm-tip-main">
+                <span className="du-num du-strong">{formatTokensExact(hoveredDay.tokens)}</span>
+                <span className="du-tip-cost du-num">
+                  {formatCurrency(hoveredDay.costUsd, currency)}
+                </span>
+              </div>
+              <div className="du-hm-tip-sub">
+                {t('common.sessionsCount', { count: hoveredDay.sessions })}
+              </div>
+            </div>
+          ) : (
+            <div className="du-hm-tip-empty">{t('heatmap.noActivity')}</div>
           )}
         </div>
+      )}
 
+      <div className="du-heatmap-foot">
         <div className="du-heatmap-legend" aria-hidden="true">
           <span>{t('heatmap.less')}</span>
           <span className="du-hm-swatch du-hm-l0" />

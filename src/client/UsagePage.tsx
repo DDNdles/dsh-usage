@@ -454,7 +454,6 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                   <div className="du-card-head">
                     <div>
                       <h2 className="du-card-title">{t('heatmap.title')}</h2>
-                      <p className="du-card-desc">{t('heatmap.subtitle')}</p>
                     </div>
                   </div>
                   <UsageHeatmap heatmap={snapshot.heatmap} currency={currency} t={t} />
