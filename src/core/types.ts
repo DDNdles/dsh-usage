@@ -87,16 +87,64 @@ export interface PerformanceSummary {
   avgTps: number | null;
   /** Post-first-token decode speed when TTFT is known: output / (duration - ttft). */
   decodeTps: number | null;
+  /** Unweighted arithmetic mean of per-request TPS. */
+  meanReqTps: number | null;
+  /** Median (P50) per-request TPS. */
+  p50Tps: number | null;
+  /** P95 per-request TPS. */
+  p95Tps: number | null;
   tpsSamples: number;
   /** Mean Time To First Token (ms). */
   avgTtftMs: number | null;
   /** Median (P50) Time To First Token (ms). */
   p50TtftMs: number | null;
+  /** P90 Time To First Token (ms). */
+  p90TtftMs: number | null;
   /** P95 Time To First Token (ms). */
   p95TtftMs: number | null;
+  /** Fastest observed TTFT (ms). */
+  minTtftMs: number | null;
+  /** Slowest observed TTFT (ms). */
+  maxTtftMs: number | null;
   ttftSamples: number;
   outputTokensMeasured: number;
   durationMsMeasured: number;
+}
+
+export interface SeriesBucketPerf {
+  avgTps: number | null;
+  decodeTps: number | null;
+  meanReqTps: number | null;
+  p50Tps: number | null;
+  tpsSamples: number;
+  avgTtftMs: number | null;
+  p50TtftMs: number | null;
+  p90TtftMs: number | null;
+  p95TtftMs: number | null;
+  ttftSamples: number;
+}
+
+export interface HeatmapDay {
+  /** Local YYYY-MM-DD date string */
+  date: string;
+  /** Local day of week: 0 = Sunday .. 6 = Saturday */
+  weekday: number;
+  tokens: number;
+  costUsd: number;
+  requests: number;
+  sessions: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface ActivityHeatmap {
+  days: HeatmapDay[];
+  activeDays: number;
+  currentStreak: number;
+  longestStreak: number;
+  peakDate: string | null;
+  peakTokens: number;
+  maxTokens: number;
+  totalTokens: number;
 }
 
 export interface ModelBreakdownRow {
@@ -129,6 +177,7 @@ export interface SeriesBucket {
   costUsd: number;
   requests: number;
   topModels: SeriesModelSlice[];
+  perf: SeriesBucketPerf;
 }
 
 export interface PeriodSnapshot {
@@ -164,6 +213,7 @@ export interface UsageDashboardSnapshot {
   tzOffsetMinutes: number;
   dshHome: string;
   periods: Record<PeriodKey, PeriodSnapshot>;
+  heatmap: ActivityHeatmap;
   pricing: PricingHealth;
   stats: ScanStats;
 }

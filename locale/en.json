@@ -61,19 +61,49 @@
     "styleSwitch": "Chart style",
     "tokens": "Tokens",
     "cost": "Cost",
-    "area": "Area",
+    "area": "Line",
     "bar": "Bar",
     "others": "Others",
     "modelsCount": "{count} models",
     "empty": "No DSH usage recorded in this period"
   },
+  "heatmap": {
+    "title": "Activity Heatmap",
+    "subtitle": "Daily token activity over the past year",
+    "months": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+    "weekdays": "Mon,Wed,Fri",
+    "noActivity": "No activity recorded",
+    "activeDays": "{count} active days",
+    "currentStreak": "{count}d streak",
+    "longestStreak": "Best {count}d",
+    "peakDay": "Peak {date} ({tokens})",
+    "less": "Less",
+    "more": "More"
+  },
   "perf": {
     "sectionLabel": "Performance & cache telemetry",
     "tpsLabel": "Avg Throughput (TPS)",
+    "tpsDetailTitle": "Throughput (TPS) Breakdown",
     "decodeSub": "Decode {speed} tok/s · {count} samples",
-    "samplesOnly": "{count} qualifying samples",
+    "samplesOnly": "{count} samples",
     "ttftLabel": "Avg First Token (TTFT)",
-    "noSamples": "No streaming timing samples yet"
+    "ttftDetailTitle": "First Token Latency (TTFT) Breakdown",
+    "noSamples": "No streaming timing samples yet",
+    "trendTitle": "Trend Over Time",
+    "byModelTitle": "Per-Model Breakdown",
+    "scopeSwitch": "Definition",
+    "scopeEndToEnd": "End-to-End",
+    "scopeDecode": "Decode-only",
+    "scopeMeanReq": "Req Mean",
+    "scopeP50": "Median P50",
+    "scopeMean": "Mean",
+    "scopeRange": "Min ~ Max",
+    "hintEndToEnd": "Total output ÷ total time",
+    "hintDecode": "Excludes TTFT wait",
+    "hintP50": "50% of requests faster",
+    "hintTail": "Tail latency quantiles",
+    "hintRange": "Fastest to slowest",
+    "colSamples": "Samples"
   },
   "tokens": {
     "input": "Input",
@@ -98,7 +128,8 @@
   },
   "common": {
     "requestsCount": "{count} reqs",
-    "sessionsCount": "{count} sessions"
+    "sessionsCount": "{count} sessions",
+    "close": "Close"
   },
   "footer": {
     "summary": "Indexed {files} DSH session logs ({cached} cached) · {ms}ms",

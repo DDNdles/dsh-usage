@@ -217,14 +217,40 @@ describe('incremental session index cache & 4-period aggregator', () => {
     // Today TPS & TTFT: 400 out tokens / 4s = 100 tok/s; decode = 400 / 3.5s = 114.29 tok/s; TTFT = 500ms
     expect(snap.periods.day.performance.avgTps).toBe(100);
     expect(snap.periods.day.performance.decodeTps).toBeCloseTo(114.29, 2);
+    expect(snap.periods.day.performance.meanReqTps).toBe(100);
+    expect(snap.periods.day.performance.p50Tps).toBe(100);
+    expect(snap.periods.day.performance.p95Tps).toBe(100);
     expect(snap.periods.day.performance.avgTtftMs).toBe(500);
     expect(snap.periods.day.performance.p50TtftMs).toBe(500);
+    expect(snap.periods.day.performance.minTtftMs).toBe(500);
+    expect(snap.periods.day.performance.maxTtftMs).toBe(500);
 
-    // Month TTFT samples: [500, 1000, 2000] -> avg 1167, p50 1000
+    // Per-bucket perf trend is populated on the active hour bucket
+    const activeHour = snap.periods.day.series.find((b) => b.requests > 0);
+    expect(activeHour?.perf.avgTps).toBe(100);
+    expect(activeHour?.perf.avgTtftMs).toBe(500);
+
+    // Month TTFT samples: [500, 1000, 2000] -> avg 1167, p50 1000, min 500, max 2000
     expect(snap.periods.month.performance.ttftSamples).toBe(3);
     expect(snap.periods.month.performance.p50TtftMs).toBe(1000);
+    expect(snap.periods.month.performance.p90TtftMs).toBeGreaterThanOrEqual(1000);
+    expect(snap.periods.month.performance.minTtftMs).toBe(500);
+    expect(snap.periods.month.performance.maxTtftMs).toBe(2000);
     expect(snap.periods.month.performance.avgTtftMs).toBe(1167);
     expect(snap.periods.month.models.length).toBe(2);
     expect(snap.periods.total.models.length).toBe(3);
+
+    // Daily activity heatmap covers 53 weeks (~365..371 days) and records all 4 active days
+    expect(snap.heatmap.days.length).toBeGreaterThanOrEqual(365);
+    expect(snap.heatmap.days.length).toBeLessThanOrEqual(371);
+    expect(snap.heatmap.activeDays).toBe(4);
+    expect(snap.heatmap.currentStreak).toBe(1);
+    expect(snap.heatmap.longestStreak).toBe(1);
+    expect(snap.heatmap.peakTokens).toBe(5000);
+    expect(snap.heatmap.peakDate).toBe('2026-10-12');
+    const todayCell = snap.heatmap.days[snap.heatmap.days.length - 1]!;
+    expect(todayCell.date).toBe('2026-10-15');
+    expect(todayCell.tokens).toBe(4400);
+    expect(todayCell.level).toBeGreaterThanOrEqual(1);
   });
 });

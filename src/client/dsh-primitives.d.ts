@@ -3,6 +3,7 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
     ButtonHTMLAttributes,
     ForwardRefExoticComponent,
     JSX,
+    KeyboardEventHandler,
     ReactElement,
     ReactNode,
     RefAttributes,
@@ -17,6 +18,7 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
 
   export type IconComponent = (props: IconProps) => JSX.Element;
 
+  export const IconChevronRightOutlineRegular: IconComponent;
   export const IconClockOutlineRegular: IconComponent;
   export const IconGaugeOutlineMedium: IconComponent;
   export const IconGaugeOutlineRegular: IconComponent;
@@ -93,6 +95,21 @@ declare module '@deepseek-ai/dsh-client-ui-primitives' {
       | { copyText?: undefined; copyLabel?: string; copiedLabel?: string }
     ),
   ): JSX.Element;
+
+  export interface ModalProps {
+    open: boolean;
+    onClose: () => void;
+    title: ReactNode;
+    closeLabel: string;
+    description?: ReactNode;
+    children?: ReactNode;
+    footer?: ReactNode;
+    className?: string;
+    contentClassName?: string;
+    onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>;
+    tone?: 'default' | 'warning' | 'danger';
+  }
+  export function Modal(props: ModalProps): JSX.Element;
 
   export function Tooltip(props: {
     label: string | (() => string);

@@ -2,25 +2,32 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   HoverCard,
+  IconChevronRightOutlineRegular,
   IconClockOutlineRegular,
   IconGaugeOutlineRegular,
   IconRefreshOutlineRegular,
   IconWarningOutlineRegular,
+  Modal,
   SegmentedControl,
-  Tag,
   Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives';
 import type {
   ModelBreakdownRow,
   PeriodKey,
+  PeriodSnapshot,
   UsageDashboardSnapshot,
 } from '../core/types.js';
 import {
   GradientTrendChart,
   ModelDonutChart,
+  ModelWhaleIcon,
+  PerfTrendChart,
+  UsageHeatmap,
   type ChartStyle,
   type MetricKind,
+  type TpsScope,
   type Translator,
+  type TtftScope,
 } from './charts.js';
 import {
   formatCurrency,
@@ -35,7 +42,7 @@ import {
 } from './format.js';
 import { rpc } from './rpc.js';
 
-const SNAPSHOT_STORAGE_KEY = 'dsh-usage:snapshot:v1';
+const SNAPSHOT_STORAGE_KEY = 'dsh-usage:snapshot:v2';
 const CURRENCY_STORAGE_KEY = 'dsh-usage:currency:v1';
 const PERIOD_STORAGE_KEY = 'dsh-usage:period:v1';
 const PERIODS: readonly PeriodKey[] = ['day', 'week', 'month', 'total'];
@@ -69,7 +76,7 @@ function loadInitialSnapshot(): UsageDashboardSnapshot | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as UsageDashboardSnapshot;
-    if (parsed?.version === 1 && parsed.periods?.total) {
+    if (parsed?.version === 1 && parsed.periods?.total && parsed.heatmap) {
       memorySnapshot = parsed;
       return parsed;
     }
@@ -112,6 +119,9 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('tokens');
   const [sortDesc, setSortDesc] = useState(true);
+  const [perfModal, setPerfModal] = useState<'tps' | 'ttft' | null>(null);
+  const [tpsScope, setTpsScope] = useState<TpsScope>('avgTps');
+  const [ttftScope, setTtftScope] = useState<TtftScope>('avgTtftMs');
 
   const [loading, setLoading] = useState(snapshot === null);
   const [refreshing, setRefreshing] = useState(false);
@@ -438,12 +448,33 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                 </div>
               </section>
 
-              {/* 3. Performance (TPS & TTFT) + Token Composition Telemetry */}
+              {/* 3. Daily Activity Heatmap */}
+              {snapshot.heatmap && (
+                <section className="du-card du-heatmap-card" aria-label={t('heatmap.title')}>
+                  <div className="du-card-head">
+                    <div>
+                      <h2 className="du-card-title">{t('heatmap.title')}</h2>
+                      <p className="du-card-desc">{t('heatmap.subtitle')}</p>
+                    </div>
+                  </div>
+                  <UsageHeatmap heatmap={snapshot.heatmap} currency={currency} t={t} />
+                </section>
+              )}
+
+              {/* 4. Performance Strip (TPS & TTFT) — click to inspect trends & multi-scope breakdown */}
               <section className="du-telemetry-grid" aria-label={t('perf.sectionLabel')}>
-                <div className="du-card du-metric-card">
+                <button
+                  type="button"
+                  className="du-card du-metric-card du-metric-btn"
+                  onClick={() => setPerfModal('tps')}
+                  data-testid="tps-metric-card"
+                >
                   <div className="du-metric-head">
                     <span className="du-metric-label">{t('perf.tpsLabel')}</span>
-                    <IconGaugeOutlineRegular size={15} className="du-metric-icon" />
+                    <span className="du-metric-icons">
+                      <IconGaugeOutlineRegular size={15} className="du-metric-icon" />
+                      <IconChevronRightOutlineRegular size={14} className="du-metric-chevron" />
+                    </span>
                   </div>
                   <div className="du-metric-value du-num">
                     {formatTps(activePeriod.performance.avgTps)}
@@ -451,30 +482,25 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                       <span className="du-metric-unit">tok/s</span>
                     )}
                   </div>
-                  <div className="du-metric-sub">
-                    {activePeriod.performance.decodeTps !== null
-                      ? t('perf.decodeSub', {
-                          speed: activePeriod.performance.decodeTps.toFixed(1),
-                          count: activePeriod.performance.tpsSamples,
-                        })
-                      : t('perf.samplesOnly', { count: activePeriod.performance.tpsSamples })}
-                  </div>
-                </div>
+                </button>
 
-                <div className="du-card du-metric-card">
+                <button
+                  type="button"
+                  className="du-card du-metric-card du-metric-btn"
+                  onClick={() => setPerfModal('ttft')}
+                  data-testid="ttft-metric-card"
+                >
                   <div className="du-metric-head">
                     <span className="du-metric-label">{t('perf.ttftLabel')}</span>
-                    <IconClockOutlineRegular size={15} className="du-metric-icon" />
+                    <span className="du-metric-icons">
+                      <IconClockOutlineRegular size={15} className="du-metric-icon" />
+                      <IconChevronRightOutlineRegular size={14} className="du-metric-chevron" />
+                    </span>
                   </div>
                   <div className="du-metric-value du-num">
                     {formatTtft(activePeriod.performance.avgTtftMs)}
                   </div>
-                  <div className="du-metric-sub du-num">
-                    {activePeriod.performance.ttftSamples > 0
-                      ? `P50 ${formatTtft(activePeriod.performance.p50TtftMs)} · P95 ${formatTtft(activePeriod.performance.p95TtftMs)} · n=${activePeriod.performance.ttftSamples}`
-                      : t('perf.noSamples')}
-                  </div>
-                </div>
+                </button>
               </section>
 
               {/* 4. Per-Model Breakdown Table with Pricing & TPS/TTFT */}
@@ -576,6 +602,33 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                   </div>
                 )}
               </section>
+
+              <Modal
+                open={perfModal !== null}
+                onClose={() => setPerfModal(null)}
+                title={perfModal === 'ttft' ? t('perf.ttftDetailTitle') : t('perf.tpsDetailTitle')}
+                description={`${t(`periods.${period}`)} · ${t(`granularity.${activePeriod.granularity}`)}`}
+                closeLabel={t('common.close')}
+                className="du-perf-modal"
+              >
+                {perfModal === 'tps' ? (
+                  <TpsDetailContent
+                    period={activePeriod}
+                    scope={tpsScope}
+                    onScopeChange={setTpsScope}
+                    modelColorIndex={modelColorIndex}
+                    t={t}
+                  />
+                ) : perfModal === 'ttft' ? (
+                  <TtftDetailContent
+                    period={activePeriod}
+                    scope={ttftScope}
+                    onScopeChange={setTtftScope}
+                    modelColorIndex={modelColorIndex}
+                    t={t}
+                  />
+                ) : null}
+              </Modal>
             </>
           ) : null}
         </div>
@@ -663,28 +716,13 @@ function ModelTableRow({
     >
       <td className="du-col-model">
         <div className="du-model-cell">
-          <span className="du-legend-dot" style={{ background: color }} />
+          <ModelWhaleIcon color={color} size={15} />
           <HoverCard
             inline
             variant="compact"
             anchor={<span className="du-model-name">{row.model}</span>}
             content={pricingCard}
           />
-          {row.pricing.status === 'free' && (
-            <Tag tone="success" className="du-price-badge is-free">
-              {t('pricing.freeTag')}
-            </Tag>
-          )}
-          {row.pricing.status === 'unpriced' && (
-            <Tag tone="quiet" className="du-price-badge is-unpriced">
-              {t('pricing.unpricedTag')}
-            </Tag>
-          )}
-          {row.pricing.timePriced && row.offPeakRequests > 0 && (
-            <Tag tone="info" className="du-price-badge is-offpeak">
-              {t('pricing.offPeakTag')}
-            </Tag>
-          )}
         </div>
       </td>
       <td className="du-num-cell">
@@ -757,5 +795,263 @@ function ModelTableRow({
         </div>
       </td>
     </tr>
+  );
+}
+
+function TpsDetailContent({
+  period,
+  scope,
+  onScopeChange,
+  modelColorIndex,
+  t,
+}: {
+  period: PeriodSnapshot;
+  scope: TpsScope;
+  onScopeChange: (next: TpsScope) => void;
+  modelColorIndex: ReadonlyMap<string, string>;
+  t: Translator;
+}) {
+  const perf = period.performance;
+  const rows = useMemo(
+    () =>
+      period.models
+        .filter((m) => m.performance.tpsSamples > 0)
+        .sort((a, b) => (b.performance.avgTps ?? 0) - (a.performance.avgTps ?? 0)),
+    [period.models],
+  );
+
+  return (
+    <div className="du-perf-modal-body">
+      <div className="du-perf-kpi-grid">
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">{t('perf.scopeEndToEnd')}</span>
+          <span className="du-perf-kpi-val du-num">
+            {formatTps(perf.avgTps)}
+            {perf.avgTps !== null && <span className="du-perf-kpi-unit">tok/s</span>}
+          </span>
+          <span className="du-perf-kpi-hint">{t('perf.hintEndToEnd')}</span>
+        </div>
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">{t('perf.scopeDecode')}</span>
+          <span className="du-perf-kpi-val du-num">
+            {formatTps(perf.decodeTps)}
+            {perf.decodeTps !== null && <span className="du-perf-kpi-unit">tok/s</span>}
+          </span>
+          <span className="du-perf-kpi-hint">{t('perf.hintDecode')}</span>
+        </div>
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">{t('perf.scopeMeanReq')}</span>
+          <span className="du-perf-kpi-val du-num">
+            {formatTps(perf.meanReqTps)}
+            {perf.meanReqTps !== null && <span className="du-perf-kpi-unit">tok/s</span>}
+          </span>
+          <span className="du-perf-kpi-hint du-num">
+            {t('perf.samplesOnly', { count: perf.tpsSamples })}
+          </span>
+        </div>
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">P50 / P95</span>
+          <span className="du-perf-kpi-val du-num">
+            {formatTps(perf.p50Tps)}
+            <span className="du-perf-kpi-unit"> / {formatTps(perf.p95Tps)}</span>
+          </span>
+          <span className="du-perf-kpi-hint du-num">
+            {formatTokensCompact(perf.outputTokensMeasured)} tok
+          </span>
+        </div>
+      </div>
+
+      <div className="du-perf-section">
+        <div className="du-perf-section-head">
+          <span className="du-perf-section-title">{t('perf.trendTitle')}</span>
+          <SegmentedControl
+            id="du-tps-scope"
+            label={t('perf.scopeSwitch')}
+            value={scope}
+            onChange={onScopeChange}
+            className="du-seg-compact"
+            options={[
+              { value: 'avgTps', label: t('perf.scopeEndToEnd') },
+              { value: 'decodeTps', label: t('perf.scopeDecode') },
+              { value: 'meanReqTps', label: t('perf.scopeMeanReq') },
+              { value: 'p50Tps', label: 'P50' },
+            ]}
+          />
+        </div>
+        <PerfTrendChart series={period.series} kind="tps" scope={scope} t={t} />
+      </div>
+
+      {rows.length > 0 && (
+        <div className="du-perf-section">
+          <div className="du-perf-section-head">
+            <span className="du-perf-section-title">{t('perf.byModelTitle')}</span>
+          </div>
+          <div className="du-perf-table-scroll">
+            <table className="du-table du-perf-table">
+              <thead>
+                <tr>
+                  <th className="du-col-model">{t('table.colModel')}</th>
+                  <th>{t('perf.scopeEndToEnd')}</th>
+                  <th>{t('perf.scopeDecode')}</th>
+                  <th>{t('perf.scopeMeanReq')}</th>
+                  <th>P50</th>
+                  <th>P95</th>
+                  <th>{t('perf.colSamples')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.model} className="du-perf-row">
+                    <td className="du-col-model">
+                      <div className="du-model-cell">
+                        <ModelWhaleIcon
+                          color={modelColorIndex.get(row.model) ?? '#94A3B8'}
+                          size={14}
+                        />
+                        <span className="du-model-name">{row.model}</span>
+                      </div>
+                    </td>
+                    <td className="du-num-cell du-num du-strong">
+                      {formatTps(row.performance.avgTps)}
+                    </td>
+                    <td className="du-num-cell du-num">{formatTps(row.performance.decodeTps)}</td>
+                    <td className="du-num-cell du-num">{formatTps(row.performance.meanReqTps)}</td>
+                    <td className="du-num-cell du-num">{formatTps(row.performance.p50Tps)}</td>
+                    <td className="du-num-cell du-num">{formatTps(row.performance.p95Tps)}</td>
+                    <td className="du-num-cell du-num">{row.performance.tpsSamples}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TtftDetailContent({
+  period,
+  scope,
+  onScopeChange,
+  modelColorIndex,
+  t,
+}: {
+  period: PeriodSnapshot;
+  scope: TtftScope;
+  onScopeChange: (next: TtftScope) => void;
+  modelColorIndex: ReadonlyMap<string, string>;
+  t: Translator;
+}) {
+  const perf = period.performance;
+  const rows = useMemo(
+    () =>
+      period.models
+        .filter((m) => m.performance.ttftSamples > 0)
+        .sort(
+          (a, b) =>
+            (a.performance.avgTtftMs ?? Number.MAX_SAFE_INTEGER) -
+            (b.performance.avgTtftMs ?? Number.MAX_SAFE_INTEGER),
+        ),
+    [period.models],
+  );
+
+  return (
+    <div className="du-perf-modal-body">
+      <div className="du-perf-kpi-grid">
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">{t('perf.scopeMean')}</span>
+          <span className="du-perf-kpi-val du-num">{formatTtft(perf.avgTtftMs)}</span>
+          <span className="du-perf-kpi-hint du-num">
+            {t('perf.samplesOnly', { count: perf.ttftSamples })}
+          </span>
+        </div>
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">{t('perf.scopeP50')}</span>
+          <span className="du-perf-kpi-val du-num">{formatTtft(perf.p50TtftMs)}</span>
+          <span className="du-perf-kpi-hint">{t('perf.hintP50')}</span>
+        </div>
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">P90 / P95</span>
+          <span className="du-perf-kpi-val du-num">
+            {formatTtft(perf.p90TtftMs)}
+            <span className="du-perf-kpi-unit"> / {formatTtft(perf.p95TtftMs)}</span>
+          </span>
+          <span className="du-perf-kpi-hint">{t('perf.hintTail')}</span>
+        </div>
+        <div className="du-perf-kpi">
+          <span className="du-perf-kpi-label">{t('perf.scopeRange')}</span>
+          <span className="du-perf-kpi-val du-num">
+            {formatTtft(perf.minTtftMs)}
+            <span className="du-perf-kpi-unit"> ~ {formatTtft(perf.maxTtftMs)}</span>
+          </span>
+          <span className="du-perf-kpi-hint">{t('perf.hintRange')}</span>
+        </div>
+      </div>
+
+      <div className="du-perf-section">
+        <div className="du-perf-section-head">
+          <span className="du-perf-section-title">{t('perf.trendTitle')}</span>
+          <SegmentedControl
+            id="du-ttft-scope"
+            label={t('perf.scopeSwitch')}
+            value={scope}
+            onChange={onScopeChange}
+            className="du-seg-compact"
+            options={[
+              { value: 'avgTtftMs', label: t('perf.scopeMean') },
+              { value: 'p50TtftMs', label: 'P50' },
+              { value: 'p90TtftMs', label: 'P90' },
+              { value: 'p95TtftMs', label: 'P95' },
+            ]}
+          />
+        </div>
+        <PerfTrendChart series={period.series} kind="ttft" scope={scope} t={t} />
+      </div>
+
+      {rows.length > 0 && (
+        <div className="du-perf-section">
+          <div className="du-perf-section-head">
+            <span className="du-perf-section-title">{t('perf.byModelTitle')}</span>
+          </div>
+          <div className="du-perf-table-scroll">
+            <table className="du-table du-perf-table">
+              <thead>
+                <tr>
+                  <th className="du-col-model">{t('table.colModel')}</th>
+                  <th>{t('perf.scopeMean')}</th>
+                  <th>P50</th>
+                  <th>P90</th>
+                  <th>P95</th>
+                  <th>{t('perf.colSamples')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.model} className="du-perf-row">
+                    <td className="du-col-model">
+                      <div className="du-model-cell">
+                        <ModelWhaleIcon
+                          color={modelColorIndex.get(row.model) ?? '#94A3B8'}
+                          size={14}
+                        />
+                        <span className="du-model-name">{row.model}</span>
+                      </div>
+                    </td>
+                    <td className="du-num-cell du-num du-strong">
+                      {formatTtft(row.performance.avgTtftMs)}
+                    </td>
+                    <td className="du-num-cell du-num">{formatTtft(row.performance.p50TtftMs)}</td>
+                    <td className="du-num-cell du-num">{formatTtft(row.performance.p90TtftMs)}</td>
+                    <td className="du-num-cell du-num">{formatTtft(row.performance.p95TtftMs)}</td>
+                    <td className="du-num-cell du-num">{row.performance.ttftSamples}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

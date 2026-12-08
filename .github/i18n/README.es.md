@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.3.tgz
 ```
 
 En el cliente Desktop, selecciona el archivo `.tgz` en **Configuración → Plugins → Instalar desde archivo**.

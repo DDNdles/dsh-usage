@@ -2,7 +2,9 @@ import type { PricingEngine } from './pricing-engine.js';
 import {
   computeCacheHitRate,
   emptyTokens,
+  type ActivityHeatmap,
   type CompactUsageEvent,
+  type HeatmapDay,
   type ModelBreakdownRow,
   type ParsedSessionSummary,
   type PerformanceSummary,
@@ -11,6 +13,7 @@ import {
   type PricingLookupInfo,
   type ScanStats,
   type SeriesBucket,
+  type SeriesBucketPerf,
   type SeriesGranularity,
   type TokenCounters,
   type UsageDashboardSnapshot,
@@ -45,6 +48,8 @@ interface PerfAccumulator {
   outputTokens: number;
   durationMs: number;
   tpsSamples: number;
+  tpsSum: number;
+  tpsValues: number[];
   decodeOutputTokens: number;
   decodeDurationMs: number;
   ttftSumMs: number;
@@ -56,6 +61,8 @@ function createPerfAccumulator(): PerfAccumulator {
     outputTokens: 0,
     durationMs: 0,
     tpsSamples: 0,
+    tpsSum: 0,
+    tpsValues: [],
     decodeOutputTokens: 0,
     decodeDurationMs: 0,
     ttftSumMs: 0,
@@ -77,6 +84,9 @@ function addPerfSample(
     acc.outputTokens += outputAndReasoning;
     acc.durationMs += durationMs;
     acc.tpsSamples += 1;
+    const reqTps = outputAndReasoning / (durationMs / 1000);
+    acc.tpsSum += reqTps;
+    acc.tpsValues.push(reqTps);
 
     if (ttftMs >= 0 && durationMs - ttftMs >= MIN_DECODE_MS) {
       acc.decodeOutputTokens += outputAndReasoning;
@@ -99,34 +109,73 @@ function quantile(sorted: number[], p: number): number | null {
   return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (idx - lo);
 }
 
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
 function finishPerf(acc: PerfAccumulator): PerformanceSummary {
   const avgTps =
     acc.tpsSamples > 0 && acc.outputTokens > 0 && acc.durationMs > 0
-      ? Math.round((acc.outputTokens / (acc.durationMs / 1000)) * 100) / 100
+      ? round2(acc.outputTokens / (acc.durationMs / 1000))
       : null;
   const decodeTps =
     acc.decodeOutputTokens > 0 && acc.decodeDurationMs > 0
-      ? Math.round((acc.decodeOutputTokens / (acc.decodeDurationMs / 1000)) * 100) / 100
+      ? round2(acc.decodeOutputTokens / (acc.decodeDurationMs / 1000))
       : null;
+  const meanReqTps = acc.tpsSamples > 0 ? round2(acc.tpsSum / acc.tpsSamples) : null;
+  let p50Tps: number | null = null;
+  let p95Tps: number | null = null;
+  if (acc.tpsValues.length > 0) {
+    acc.tpsValues.sort((a, b) => a - b);
+    p50Tps = round2(quantile(acc.tpsValues, 0.5)!);
+    p95Tps = round2(quantile(acc.tpsValues, 0.95)!);
+  }
   const ttftCount = acc.ttftValues.length;
   let p50TtftMs: number | null = null;
+  let p90TtftMs: number | null = null;
   let p95TtftMs: number | null = null;
+  let minTtftMs: number | null = null;
+  let maxTtftMs: number | null = null;
   if (ttftCount > 0) {
     acc.ttftValues.sort((a, b) => a - b);
+    minTtftMs = Math.round(acc.ttftValues[0]!);
+    maxTtftMs = Math.round(acc.ttftValues[ttftCount - 1]!);
     p50TtftMs = Math.round(quantile(acc.ttftValues, 0.5)!);
+    p90TtftMs = Math.round(quantile(acc.ttftValues, 0.9)!);
     p95TtftMs = Math.round(quantile(acc.ttftValues, 0.95)!);
   }
   const avgTtftMs = ttftCount > 0 ? Math.round(acc.ttftSumMs / ttftCount) : null;
   return {
     avgTps,
     decodeTps,
+    meanReqTps,
+    p50Tps,
+    p95Tps,
     tpsSamples: acc.tpsSamples,
     avgTtftMs,
     p50TtftMs,
+    p90TtftMs,
     p95TtftMs,
+    minTtftMs,
+    maxTtftMs,
     ttftSamples: ttftCount,
     outputTokensMeasured: acc.outputTokens,
     durationMsMeasured: acc.durationMs,
+  };
+}
+
+function toBucketPerf(summary: PerformanceSummary): SeriesBucketPerf {
+  return {
+    avgTps: summary.avgTps,
+    decodeTps: summary.decodeTps,
+    meanReqTps: summary.meanReqTps,
+    p50Tps: summary.p50Tps,
+    tpsSamples: summary.tpsSamples,
+    avgTtftMs: summary.avgTtftMs,
+    p50TtftMs: summary.p50TtftMs,
+    p90TtftMs: summary.p90TtftMs,
+    p95TtftMs: summary.p95TtftMs,
+    ttftSamples: summary.ttftSamples,
   };
 }
 
@@ -232,6 +281,7 @@ interface MutableBucket {
   costUsd: number;
   requests: number;
   models: Map<string, { display: string; weight: number; tokens: number; costUsd: number }>;
+  perf: PerfAccumulator;
 }
 
 interface MutableModel {
@@ -311,6 +361,7 @@ function buildPeriodSnapshot(
       costUsd: 0,
       requests: 0,
       models: new Map(),
+      perf: createPerfAccumulator(),
     };
   }
 
@@ -387,6 +438,7 @@ function buildPeriodSnapshot(
     bucket.tokens.total += ev.total;
     bucket.costUsd += ev.costUsd;
     bucket.requests += 1;
+    addPerfSample(bucket.perf, outAndReason, ev.durationMs, ev.ttftMs);
 
     const bm = bucket.models.get(ev.modelKey);
     if (!bm) {
@@ -422,6 +474,7 @@ function buildPeriodSnapshot(
         tokens: item.tokens,
         costUsd: Math.round(item.costUsd * 1e6) / 1e6,
       })),
+    perf: toBucketPerf(finishPerf(bucket.perf)),
   }));
 
   const models: ModelBreakdownRow[] = [...modelMap.values()]
@@ -457,6 +510,132 @@ function buildPeriodSnapshot(
   };
 }
 
+function buildActivityHeatmap(
+  events: readonly OwnedEvent[],
+  nowMs: number,
+  tzOffsetMinutes: number,
+): ActivityHeatmap {
+  const todayStartMs = localStartOfDayMs(nowMs, tzOffsetMinutes);
+  const todayDt = new Date(todayStartMs + tzOffsetMinutes * 60 * 1000);
+  const todayDow = todayDt.getUTCDay(); // 0=Sun..6=Sat
+  const totalWeeks = 53;
+  const totalDays = (totalWeeks - 1) * 7 + todayDow + 1;
+  const startMs = todayStartMs - (totalDays - 1) * DAY_MS;
+  const endMs = todayStartMs + DAY_MS;
+
+  const cells: Array<{
+    date: string;
+    weekday: number;
+    tokens: number;
+    costUsd: number;
+    requests: number;
+    sessions: Set<string>;
+  }> = new Array(totalDays);
+
+  for (let i = 0; i < totalDays; i += 1) {
+    const dayMs = startMs + i * DAY_MS;
+    const parts = formatLocalDate(dayMs, tzOffsetMinutes);
+    cells[i] = {
+      date: `${parts.y}-${pad2(parts.m)}-${pad2(parts.d)}`,
+      weekday: i % 7,
+      tokens: 0,
+      costUsd: 0,
+      requests: 0,
+      sessions: new Set(),
+    };
+  }
+
+  for (const ev of events) {
+    if (ev.ts < startMs || ev.ts >= endMs) continue;
+    const idx = Math.floor((ev.ts - startMs) / DAY_MS);
+    const cell = cells[idx];
+    if (!cell) continue;
+    cell.tokens += ev.total;
+    cell.costUsd += ev.costUsd;
+    cell.requests += 1;
+    cell.sessions.add(ev.sessionKey);
+  }
+
+  const positives: number[] = [];
+  let maxTokens = 0;
+  let peakDate: string | null = null;
+  let peakTokens = 0;
+  let totalTokens = 0;
+
+  for (const cell of cells) {
+    if (cell.tokens > 0) {
+      positives.push(cell.tokens);
+      totalTokens += cell.tokens;
+      if (cell.tokens > maxTokens) {
+        maxTokens = cell.tokens;
+        peakTokens = cell.tokens;
+        peakDate = cell.date;
+      }
+    }
+  }
+
+  positives.sort((a, b) => a - b);
+  let q25 = 0;
+  let q50 = 0;
+  let q75 = 0;
+  if (positives.length >= 4) {
+    q25 = quantile(positives, 0.25)!;
+    q50 = quantile(positives, 0.5)!;
+    q75 = quantile(positives, 0.75)!;
+  } else if (maxTokens > 0) {
+    q25 = maxTokens * 0.25;
+    q50 = maxTokens * 0.5;
+    q75 = maxTokens * 0.75;
+  }
+
+  let longestStreak = 0;
+  let run = 0;
+  const days: HeatmapDay[] = cells.map((cell) => {
+    let level: 0 | 1 | 2 | 3 | 4 = 0;
+    if (cell.tokens > 0) {
+      if (cell.tokens <= q25) level = 1;
+      else if (cell.tokens <= q50) level = 2;
+      else if (cell.tokens <= q75) level = 3;
+      else level = 4;
+      run += 1;
+      if (run > longestStreak) longestStreak = run;
+    } else {
+      run = 0;
+    }
+    return {
+      date: cell.date,
+      weekday: cell.weekday,
+      tokens: cell.tokens,
+      costUsd: Math.round(cell.costUsd * 1e6) / 1e6,
+      requests: cell.requests,
+      sessions: cell.sessions.size,
+      level,
+    };
+  });
+
+  // Current streak: consecutive active days ending today (or yesterday if today hasn't started yet)
+  let currentStreak = 0;
+  let cursor = days.length - 1;
+  if (cursor >= 0 && days[cursor]!.tokens === 0 && cursor > 0 && days[cursor - 1]!.tokens > 0) {
+    cursor -= 1;
+  }
+  while (cursor >= 0 && days[cursor]!.tokens > 0) {
+    currentStreak += 1;
+    cursor -= 1;
+  }
+
+  return {
+    days,
+    activeDays: positives.length,
+    currentStreak,
+    longestStreak,
+    peakDate,
+    peakTokens,
+    maxTokens,
+    totalTokens,
+  };
+}
+
 export function buildDashboardSnapshot(params: {
   summaries: readonly ParsedSessionSummary[];
   pricingEngine: PricingEngine;
@@ -482,6 +661,8 @@ export function buildDashboardSnapshot(params: {
     total: buildPeriodSnapshot('total', events, nowMs, tzOffsetMinutes),
   };
 
+  const heatmap = buildActivityHeatmap(events, nowMs, tzOffsetMinutes);
+
   const aggregateMs = Math.round((performance.now() - aggStart) * 100) / 100;
   const totalMs = Math.round((params.scanStats.scanMs + aggregateMs) * 100) / 100;
 
@@ -491,6 +672,7 @@ export function buildDashboardSnapshot(params: {
     tzOffsetMinutes,
     dshHome: params.dshHome,
     periods,
+    heatmap,
     pricing: params.pricingEngine.getHealth(),
     stats: {
       ...params.scanStats,

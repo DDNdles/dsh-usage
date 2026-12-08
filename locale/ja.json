@@ -46,19 +46,49 @@
     "styleSwitch": "スタイル",
     "tokens": "トークン",
     "cost": "コスト",
-    "area": "エリア",
-    "bar": "バー",
+    "area": "折れ線",
+    "bar": "棒",
     "others": "その他",
     "modelsCount": "{count} モデル",
     "empty": "この期間の DSH 使用記録はありません"
   },
+  "heatmap": {
+    "title": "アクティビティヒートマップ",
+    "subtitle": "過去1年間の日別トークン活動",
+    "months": "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月",
+    "weekdays": "月,水,金",
+    "noActivity": "この日の記録はありません",
+    "activeDays": "稼働 {count} 日",
+    "currentStreak": "連続 {count} 日",
+    "longestStreak": "最長 {count} 日",
+    "peakDay": "最大 {date} ({tokens})",
+    "less": "少",
+    "more": "多"
+  },
   "perf": {
     "sectionLabel": "推論パフォーマンス・キャッシュ",
     "tpsLabel": "平均生成速度 (TPS)",
+    "tpsDetailTitle": "生成速度 (TPS) 詳細",
     "decodeSub": "デコード {speed} tok/s · {count} サンプル",
     "samplesOnly": "{count} サンプル",
     "ttftLabel": "平均初回応答 (TTFT)",
-    "noSamples": "計測サンプルはまだありません"
+    "ttftDetailTitle": "初回応答 (TTFT) 詳細",
+    "noSamples": "計測サンプルはまだありません",
+    "trendTitle": "推移",
+    "byModelTitle": "モデル別内訳",
+    "scopeSwitch": "指標定義",
+    "scopeEndToEnd": "全体加重",
+    "scopeDecode": "デコードのみ",
+    "scopeMeanReq": "リクエスト平均",
+    "scopeP50": "中央値 P50",
+    "scopeMean": "平均",
+    "scopeRange": "最小 ~ 最大",
+    "hintEndToEnd": "総出力 ÷ 総所要時間",
+    "hintDecode": "TTFT 待機を除外",
+    "hintP50": "50% のリクエストが高速",
+    "hintTail": "テール遅延パーセンタイル",
+    "hintRange": "最速から最遅",
+    "colSamples": "サンプル"
   },
   "tokens": {
     "input": "入力",
@@ -81,7 +111,7 @@
     "colCost": "推定コスト",
     "colReqs": "リクエスト"
   },
-  "common": { "requestsCount": "{count} 件", "sessionsCount": "{count} セッション" },
+  "common": { "requestsCount": "{count} 件", "sessionsCount": "{count} セッション", "close": "閉じる" },
   "footer": {
     "summary": "DSH ログ {files} 件（キャッシュ {cached} 件）· {ms}ms",
     "pricing": "価格: {source} ({models} モデル)"

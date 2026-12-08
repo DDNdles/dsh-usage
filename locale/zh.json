@@ -61,19 +61,49 @@
     "styleSwitch": "图表样式",
     "tokens": "Tokens",
     "cost": "费用",
-    "area": "渐变折线",
-    "bar": "渐变柱状",
+    "area": "折线",
+    "bar": "柱状",
     "others": "其他模型",
     "modelsCount": "{count} 个模型",
     "empty": "当前统计周期内暂无 DSH 用量记录"
   },
+  "heatmap": {
+    "title": "用量热力图",
+    "subtitle": "近一年每日 Token 活跃度",
+    "months": "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月",
+    "weekdays": "一,三,五",
+    "noActivity": "当天无调用记录",
+    "activeDays": "活跃 {count} 天",
+    "currentStreak": "连续 {count} 天",
+    "longestStreak": "最长连续 {count} 天",
+    "peakDay": "峰值 {date} ({tokens})",
+    "less": "少",
+    "more": "多"
+  },
   "perf": {
     "sectionLabel": "推理性能与缓存指标",
     "tpsLabel": "平均生成速度 (TPS)",
+    "tpsDetailTitle": "生成速度 (TPS) 详情",
     "decodeSub": "纯解码 {speed} tok/s · {count} 次有效采样",
     "samplesOnly": "{count} 次有效采样",
     "ttftLabel": "平均首字延迟 (TTFT)",
-    "noSamples": "暂无可测量的流式采样"
+    "ttftDetailTitle": "首字延迟 (TTFT) 详情",
+    "noSamples": "暂无可测量的流式采样",
+    "trendTitle": "趋势变化",
+    "byModelTitle": "分模型口径明细",
+    "scopeSwitch": "统计口径",
+    "scopeEndToEnd": "端到端加权",
+    "scopeDecode": "纯解码",
+    "scopeMeanReq": "请求均值",
+    "scopeP50": "中位数 P50",
+    "scopeMean": "均值",
+    "scopeRange": "极值区间",
+    "hintEndToEnd": "总输出 ÷ 总耗时",
+    "hintDecode": "剔除首字等待时间",
+    "hintP50": "50% 请求快于该值",
+    "hintTail": "长尾延迟分位",
+    "hintRange": "最快 ~ 最慢采样",
+    "colSamples": "采样数"
   },
   "tokens": {
     "input": "输入",
@@ -98,7 +128,8 @@
   },
   "common": {
     "requestsCount": "{count} 次请求",
-    "sessionsCount": "{count} 会话"
+    "sessionsCount": "{count} 会话",
+    "close": "关闭"
   },
   "footer": {
     "summary": "已索引 {files} 个 DSH 会话文件（缓存命中 {cached}）· 统计耗时 {ms}ms",

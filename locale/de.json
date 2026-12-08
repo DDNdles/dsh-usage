@@ -46,19 +46,49 @@
     "styleSwitch": "Stil",
     "tokens": "Tokens",
     "cost": "Kosten",
-    "area": "Fläche",
+    "area": "Linie",
     "bar": "Balken",
     "others": "Sonstige",
     "modelsCount": "{count} Modelle",
     "empty": "Keine DSH-Nutzung in diesem Zeitraum"
   },
+  "heatmap": {
+    "title": "Aktivitäts-Heatmap",
+    "subtitle": "Tägliche Token-Aktivität der letzten 12 Monate",
+    "months": "Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez",
+    "weekdays": "Mo,Mi,Fr",
+    "noActivity": "Keine Aktivität",
+    "activeDays": "{count} aktive Tage",
+    "currentStreak": "{count}T Serie",
+    "longestStreak": "Rekord {count}T",
+    "peakDay": "Spitze {date} ({tokens})",
+    "less": "Weniger",
+    "more": "Mehr"
+  },
   "perf": {
     "sectionLabel": "Leistung & Cache",
     "tpsLabel": "Durchsatz (TPS)",
+    "tpsDetailTitle": "Durchsatz (TPS) Details",
     "decodeSub": "Decode {speed} tok/s · {count} Samples",
     "samplesOnly": "{count} Samples",
     "ttftLabel": "Erstes Token (TTFT)",
-    "noSamples": "Noch keine Streaming-Samples"
+    "ttftDetailTitle": "Erstes Token (TTFT) Details",
+    "noSamples": "Noch keine Streaming-Samples",
+    "trendTitle": "Verlauf",
+    "byModelTitle": "Nach Modell",
+    "scopeSwitch": "Definition",
+    "scopeEndToEnd": "Gesamt",
+    "scopeDecode": "Nur Decode",
+    "scopeMeanReq": "Ø Anfrage",
+    "scopeP50": "Median P50",
+    "scopeMean": "Mittelwert",
+    "scopeRange": "Min ~ Max",
+    "hintEndToEnd": "Ausgabe ÷ Gesamtzeit",
+    "hintDecode": "Ohne TTFT-Wartezeit",
+    "hintP50": "50 % schneller",
+    "hintTail": "Tail-Latenz",
+    "hintRange": "Schnellste bis langsamste",
+    "colSamples": "Samples"
   },
   "tokens": {
     "input": "Input",
@@ -81,7 +111,7 @@
     "colCost": "Gesch. Kosten",
     "colReqs": "Anfragen"
   },
-  "common": { "requestsCount": "{count} Anfr.", "sessionsCount": "{count} Sitzungen" },
+  "common": { "requestsCount": "{count} Anfr.", "sessionsCount": "{count} Sitzungen", "close": "Schließen" },
   "footer": {
     "summary": "{files} DSH-Dateien ({cached} aus Cache) · {ms}ms",
     "pricing": "Preise: {source} ({models} Modelle)"

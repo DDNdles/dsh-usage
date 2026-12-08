@@ -178,15 +178,6 @@ export const USAGE_CSS = `
   overflow: hidden;
 }
 
-.du-period-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2.5px;
-  background: transparent;
-  transition: background-color 140ms ease;
-}
-
 @media (hover: hover) {
   .du-period-card:hover {
     background: var(--dsw-alias-interactive-bg-hover);
@@ -196,10 +187,6 @@ export const USAGE_CSS = `
 .du-period-card.is-active {
   border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 48%, var(--dsw-alias-border-l2));
   background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 5%, var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-1)));
-}
-
-.du-period-card.is-active::before {
-  background: var(--dsw-alias-brand-primary, #3A7BE0);
 }
 
 .du-period-card:focus-visible {
@@ -523,7 +510,7 @@ export const USAGE_CSS = `
 .du-legend-row {
   width: 100%;
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto auto;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
@@ -553,10 +540,8 @@ export const USAGE_CSS = `
   opacity: 0.45;
 }
 
-.du-legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.du-whale-icon {
+  display: block;
   flex: none;
 }
 
@@ -579,6 +564,146 @@ export const USAGE_CSS = `
   color: var(--dsw-alias-label-secondary);
 }
 
+/* Activity Heatmap */
+.du-heatmap-card {
+  gap: 12px;
+}
+
+.du-heatmap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.du-heatmap-stage {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.du-heatmap-svg {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  display: block;
+}
+
+.du-heatmap-label {
+  fill: var(--dsw-alias-label-tertiary);
+  font-size: 9.5px;
+  user-select: none;
+}
+
+.du-heatmap-cell {
+  cursor: pointer;
+  transition: opacity 110ms ease, stroke 110ms ease;
+  stroke: transparent;
+  stroke-width: 1.2;
+}
+
+.du-heatmap-cell.is-hovered {
+  stroke: var(--dsw-alias-label-primary);
+}
+
+.du-hm-l0 {
+  fill: var(--dsw-alias-bg-module-platform, rgba(128, 128, 128, 0.12));
+  background: var(--dsw-alias-bg-module-platform, rgba(128, 128, 128, 0.12));
+}
+
+.du-hm-l1 {
+  fill: color-mix(in srgb, #3A7BE0 26%, var(--dsw-alias-bg-layer-1, #ffffff));
+  background: color-mix(in srgb, #3A7BE0 26%, var(--dsw-alias-bg-layer-1, #ffffff));
+}
+
+.du-hm-l2 {
+  fill: color-mix(in srgb, #3A7BE0 50%, var(--dsw-alias-bg-layer-1, #ffffff));
+  background: color-mix(in srgb, #3A7BE0 50%, var(--dsw-alias-bg-layer-1, #ffffff));
+}
+
+.du-hm-l3 {
+  fill: color-mix(in srgb, #3A7BE0 75%, var(--dsw-alias-bg-layer-1, #ffffff));
+  background: color-mix(in srgb, #3A7BE0 75%, var(--dsw-alias-bg-layer-1, #ffffff));
+}
+
+.du-hm-l4 {
+  fill: #3A7BE0;
+  background: #3A7BE0;
+}
+
+.du-heatmap-tooltip {
+  position: absolute;
+  z-index: 25;
+  min-width: 176px;
+  padding: 9px 11px;
+  border-radius: var(--dsw-radius-lg, 12px);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-base));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 17px;
+  transform: translate(12px, -6px);
+}
+
+.du-heatmap-tooltip.is-left {
+  transform: translate(calc(-100% - 12px), -6px);
+}
+
+.du-hm-tip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.du-hm-tip-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.du-hm-tip-sub,
+.du-hm-tip-empty {
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.du-heatmap-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.du-heatmap-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.du-heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.du-hm-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2.5px;
+  display: inline-block;
+}
+
 /* Telemetry Strip (TPS & TTFT) */
 .du-telemetry-grid {
   display: grid;
@@ -597,7 +722,33 @@ export const USAGE_CSS = `
   gap: 8px;
 }
 
+.du-metric-btn {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+@media (hover: hover) {
+  .du-metric-btn:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    border-color: var(--dsw-alias-border-l2);
+  }
+  .du-metric-btn:hover .du-metric-chevron {
+    color: var(--dsw-alias-label-primary);
+    transform: translateX(2px);
+  }
+}
+
+.du-metric-btn:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary, #3A7BE0);
+  outline-offset: 2px;
+}
+
 .du-metric-head {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -610,8 +761,16 @@ export const USAGE_CSS = `
   color: var(--dsw-alias-label-secondary);
 }
 
-.du-metric-icon {
+.du-metric-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.du-metric-icon,
+.du-metric-chevron {
   color: var(--dsw-alias-label-tertiary);
+  transition: color 140ms ease, transform 140ms ease;
 }
 
 .du-metric-value {
@@ -631,10 +790,129 @@ export const USAGE_CSS = `
   color: var(--dsw-alias-label-tertiary);
 }
 
-.du-metric-sub {
-  font-size: 12px;
-  line-height: 17px;
+/* Performance Detail Modal */
+.du-perf-modal {
+  width: min(720px, calc(100vw - 32px));
+  max-width: 720px;
+}
+
+.du-perf-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 4px;
+}
+
+.du-perf-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .du-perf-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.du-perf-kpi {
+  padding: 11px 13px;
+  border-radius: var(--dsw-radius-lg, 12px);
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.du-perf-kpi-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.du-perf-kpi-val {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.du-perf-kpi-unit {
+  font-size: 11.5px;
+  font-weight: 400;
   color: var(--dsw-alias-label-tertiary);
+  margin-left: 3px;
+}
+
+.du-perf-kpi-hint {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.du-perf-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.du-perf-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.du-perf-section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.du-perf-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 196px;
+}
+
+.du-perf-empty {
+  min-height: 150px;
+}
+
+.du-perf-table-scroll {
+  overflow-x: auto;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0 -8px;
+  padding: 0 2px;
+}
+
+.du-perf-table {
+  font-size: 12px;
+}
+
+.du-perf-row td {
+  padding: 8px 8px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  vertical-align: middle;
+}
+
+.du-perf-row td:first-child {
+  padding-left: 10px;
+}
+
+.du-perf-row td:last-child {
+  padding-right: 10px;
+}
+
+.du-perf-row:last-child td {
+  border-bottom-color: transparent;
 }
 
 /* Per-model breakdown table */
@@ -756,42 +1034,9 @@ export const USAGE_CSS = `
 .du-model-cell {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: wrap;
   min-width: 150px;
-}
-
-.du-model-cell .du-price-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 5px;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  border: 0.75px solid transparent;
-  box-shadow: none;
-}
-
-.du-model-cell .du-price-badge.is-free {
-  background: color-mix(in srgb, #10B981 9%, transparent);
-  border-color: color-mix(in srgb, #10B981 30%, transparent);
-  color: var(--dsw-alias-state-success-primary, #059669);
-}
-
-.du-model-cell .du-price-badge.is-offpeak {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 8%, transparent);
-  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary, #3A7BE0) 28%, transparent);
-  color: var(--dsw-alias-brand-primary, #3A7BE0);
-}
-
-.du-model-cell .du-price-badge.is-unpriced {
-  background: transparent;
-  border-color: var(--dsw-alias-border-l2);
-  color: var(--dsw-alias-label-tertiary);
 }
 
 .du-model-name {

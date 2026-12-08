@@ -46,19 +46,49 @@
     "styleSwitch": "Estilo",
     "tokens": "Tokens",
     "cost": "Costo",
-    "area": "Área",
+    "area": "Línea",
     "bar": "Barras",
     "others": "Otros",
     "modelsCount": "{count} modelos",
     "empty": "Sin uso de DSH en este periodo"
   },
+  "heatmap": {
+    "title": "Mapa de calor de actividad",
+    "subtitle": "Actividad diaria de tokens en el último año",
+    "months": "Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic",
+    "weekdays": "Lun,Mié,Vie",
+    "noActivity": "Sin actividad",
+    "activeDays": "{count} días activos",
+    "currentStreak": "Racha {count}d",
+    "longestStreak": "Máx. {count}d",
+    "peakDay": "Pico {date} ({tokens})",
+    "less": "Menos",
+    "more": "Más"
+  },
   "perf": {
     "sectionLabel": "Rendimiento y caché",
     "tpsLabel": "Velocidad media (TPS)",
+    "tpsDetailTitle": "Detalle de velocidad (TPS)",
     "decodeSub": "Decodificación {speed} tok/s · {count} muestras",
     "samplesOnly": "{count} muestras",
     "ttftLabel": "Primer token medio (TTFT)",
-    "noSamples": "Sin muestras de streaming"
+    "ttftDetailTitle": "Detalle de primer token (TTFT)",
+    "noSamples": "Sin muestras de streaming",
+    "trendTitle": "Tendencia",
+    "byModelTitle": "Desglose por modelo",
+    "scopeSwitch": "Definición",
+    "scopeEndToEnd": "Extremo a extremo",
+    "scopeDecode": "Solo decod.",
+    "scopeMeanReq": "Media sol.",
+    "scopeP50": "Mediana P50",
+    "scopeMean": "Media",
+    "scopeRange": "Mín ~ Máx",
+    "hintEndToEnd": "Salida total ÷ tiempo total",
+    "hintDecode": "Sin espera TTFT",
+    "hintP50": "50% más rápidas",
+    "hintTail": "Latencia de cola",
+    "hintRange": "Más rápida a más lenta",
+    "colSamples": "Muestras"
   },
   "tokens": {
     "input": "Entrada",
@@ -81,7 +111,7 @@
     "colCost": "Costo Est.",
     "colReqs": "Solicitudes"
   },
-  "common": { "requestsCount": "{count} sol.", "sessionsCount": "{count} sesiones" },
+  "common": { "requestsCount": "{count} sol.", "sessionsCount": "{count} sesiones", "close": "Cerrar" },
   "footer": {
     "summary": "{files} archivos DSH ({cached} en caché) · {ms}ms",
     "pricing": "Precios: {source} ({models} modelos)"
