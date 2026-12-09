@@ -4,14 +4,25 @@
     "description": "Локальная боковая панель учёта токенов только для DeepSeek Harness: сегодня / 7д / 30д / всего, статистика по моделям, обновление цен LiteLLM, градиентный график, кольцевая диаграмма и TPS / TTFT",
     "detail": "docs/DETAIL.md"
   },
-  "panel": { "nav": "Токены" },
-  "command": { "label": "Расход токенов", "description": "Показать расход токенов, стоимость и TPS / TTFT в DeepSeek Harness" },
+  "panel": {
+    "nav": "Токены"
+  },
   "page": {
     "title": "Расход токенов",
     "subtitle": "Только локальные журналы DeepSeek Harness (без чтения промптов), актуальные цены LiteLLM и инкрементальный кэш"
   },
-  "periods": { "ariaLabel": "Период", "day": "Сегодня", "week": "7 дней", "month": "30 дней", "total": "Всего" },
-  "granularity": { "hour": "По часам", "day": "По дням", "week": "По неделям" },
+  "periods": {
+    "ariaLabel": "Период",
+    "day": "Сегодня",
+    "week": "7 дней",
+    "month": "30 дней",
+    "total": "Всего"
+  },
+  "granularity": {
+    "hour": "По часам",
+    "day": "По дням",
+    "week": "По неделям"
+  },
   "controls": {
     "currency": "Валюта",
     "refresh": "Обновить",
@@ -111,7 +122,11 @@
     "colCost": "Оценка",
     "colReqs": "Запросы"
   },
-  "common": { "requestsCount": "{count} запр.", "sessionsCount": "{count} сессий", "close": "Закрыть" },
+  "common": {
+    "requestsCount": "{count} запр.",
+    "sessionsCount": "{count} сессий",
+    "close": "Закрыть"
+  },
   "footer": {
     "summary": "Проиндексировано {files} файлов DSH (кэш {cached}) · {ms}мс",
     "pricing": "Цены: {source} ({models} моделей)"

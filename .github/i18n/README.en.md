@@ -34,7 +34,7 @@
 </p>
 </div>
 
-**Local-first DeepSeek Harness token usage, live upstream pricing, and TPS / TTFT analytics sidebar for DeepSeek Harness (DSH).** Dedicated exclusively to DSH local session logs (never mixing other coding agents), `dsh-usage` delivers **Today / 7 Days / 30 Days / All Time** views, a **gradient token usage chart**, an **interactive per-model donut ring**, **automatic upstream LiteLLM pricing refresh on every open and refresh**, and global + per-model **TPS / Decode TPS / Avg·P50·P95 TTFT** telemetry—styled natively with DSH primitives and paired with the `/usage` slash command.
+**Local-first DeepSeek Harness token usage, live upstream pricing, and TPS / TTFT analytics sidebar for DeepSeek Harness (DSH).** Dedicated exclusively to DSH local session logs (never mixing other coding agents), `dsh-usage` delivers **Today / 7 Days / 30 Days / All Time** views, an **area/bar token usage chart**, an **interactive per-model donut ring**, a **53-week activity heatmap**, **automatic upstream LiteLLM pricing refresh on every open and refresh**, and expandable **TPS / TTFT** telemetry—styled natively with DSH primitives.
 
 <p align="center">
   <img alt="Token Usage Sidebar UI preview" src="../../docs/preview.svg" width="100%" />
@@ -51,7 +51,7 @@
 | **Fast Session Parser** | `src/core/zstd.ts` + `dsh-parser.ts` | Native Node 24 `zlib.zstdDecompressSync` multi-frame Zstandard splitting (with bomb guards); O(1) line event pre-filter skipping bulky `tool/result` & `user/message` lines before `JSON.parse`; TokenTracker-parity disjoint token accounting, fork/seed dedup, and v1/v4 first-stream-token extraction |
 | **Live Upstream Pricing** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Refreshes LiteLLM's `model_prices_and_context_window.json` on every open/refresh, layered with TokenTracker curated overrides, multi-tier normalized matching, bundled offline seed fallback, and DeepSeek off-peak / weekend 50% time-of-use discounts |
 | **Incremental Index & Aggregation** | `src/core/index-cache.ts` + `aggregator.ts` | Persists 10-tuple compact event summaries keyed by `size:mtimeMs:ctimeMs` in `session-index-v1.json`; reparses only changed files with 6-way parallelism; single-pass cross-session origin dedup and 4-period (`day`/`week`/`month`/`total`) aggregation |
-| **Native Sidebar & Command** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Mounts in `sidebar.panellist` (`order: 15`) and `main` slot with pure-SVG gradient area/bar chart, interactive donut chart, per-MTok `HoverCard` pricing breakdown, USD/CNY toggle, and `/usage` command |
+| **Native Sidebar UI** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Mounts in `sidebar.panellist` (`order: 15`) and `main` slot with pure-SVG area/bar chart, interactive donut chart, 53-week activity heatmap, expandable TPS/TTFT modal, per-MTok `HoverCard` pricing breakdown, and USD/CNY toggle |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@
 
 ### Installation
 
-Download `dsh-usage-0.1.4.tgz` from [Releases](https://github.com/DDNdles/dsh-usage/releases) or build from source:
+Download `dsh-usage-0.1.5.tgz` from [Releases](https://github.com/DDNdles/dsh-usage/releases) or build from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-usage.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 Choose the `.tgz` in **Settings → Plugins → Install from file**, or install via the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.4.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.5.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -132,16 +132,16 @@ dsh-usage/
 ├── src/
 │   ├── core/                     # Multi-frame Zstd, DSH parser, LiteLLM+curated pricing, incremental cache, 4-period aggregator & TPS/TTFT
 │   │   └── data/                 # TokenTracker curated-overrides.json & bundled offline seed-snapshot.json
-│   ├── host/                     # Cordis entry, UsageService warm-up & dirty tracking, Typert RPC (dshUsage), /usage command
-│   └── client/                   # Native sidebar dashboard, pure-SVG gradient & donut charts, SWR cache & DSH styles
+│   ├── host/                     # Cordis entry, UsageService warm-up & dirty tracking, Typert RPC (dshUsage)
+│   └── client/                   # Native sidebar dashboard, pure-SVG trend/donut/heatmap charts, SWR cache & DSH styles
 ├── locale/                       # 8 DSH interface locales (zh / en / ja / de / es / fr / pt / ru)
 ├── docs/                         # DSH plugin detail docs & vector previews (DETAIL.zh.md / DETAIL.md / preview*.svg)
 ├── scripts/                      # build / verify / verify-profile
-└── tests/                        # 5 test suites (parser & dedup + pricing & off-peak + cache/aggregator + host RPC/cmd + packed tarball check)
+└── tests/                        # 5 test suites (parser & dedup + pricing & off-peak + cache/aggregator + host RPC + packed tarball check)
 ```
 
 <details>
-<summary>Show dshUsage RPC endpoints & /usage slash command</summary>
+<summary>Show dshUsage RPC endpoints</summary>
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
@@ -149,6 +149,5 @@ dsh-usage/
 | `dshUsage/refresh` | Typert RPC | Runs incremental session scan and upstream LiteLLM pricing refresh in parallel |
 | `dshUsage/refreshPricing` | Typert RPC | Force-fetches latest upstream pricing and re-prices cached summaries in memory (zero disk I/O) |
 | `dshUsage/status` | Typert RPC | Returns lightweight 4-period totals, pricing source health, and scan timing stats |
-| `/usage [today\|week\|month\|total\|refresh]` | Slash command | Prints 4-period tokens, cost, TPS, TTFT, and top models directly in chat |
 
 </details>

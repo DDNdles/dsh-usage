@@ -51,7 +51,7 @@
 | **高速ログ解析** | `src/core/zstd.ts` + `dsh-parser.ts` | Node 24 ネイティブのマルチフレーム Zstandard デコードと `JSON.parse` 前の O(1) 行フィルタリング、フォーク／シード重複排除 |
 | **リアルタイム価格同期** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | 開く・更新するたびに LiteLLM 上流価格表を取得し、精选オーバーライドと DeepSeek オフピーク 50% 割引を適用 |
 | **増分キャッシュと集計** | `src/core/index-cache.ts` + `aggregator.ts` | `size:mtimeMs:ctimeMs` 署名に基づく増分ディスクインデックスと 6 並列パース、4 期間一括集計 |
-| **ネイティブ UI とコマンド** | `src/client/UsagePage.tsx` + `charts.tsx` + `/usage` | サイドバー専用ページ、純 SVG グラデーション推移＆ドーナツグラフ、USD/CNY 切替、`/usage` コマンド |
+| **ネイティブ UI** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | サイドバー専用ページ、純 SVG 推移・ドーナツ・ヒートマップグラフ、USD/CNY 切替 |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
 ```
 
 Desktop クライアントでは **設定 → プラグイン → ファイルからインストール** で `.tgz` を選択してください。
@@ -86,4 +86,4 @@ Desktop クライアントでは **設定 → プラグイン → ファイル�
 
 ## リポジトリ構成
 
-`src/core/`（Zstd・パーサー・価格エンジン・キャッシュ・集計）、`src/host/`（Cordis サービス・RPC・`/usage` コマンド）、`src/client/`（サイドバー UI・SVG チャート）、`locale/`（8 言語）、`docs/`、`tests/`。
+`src/core/`（Zstd・パーサー・価格エンジン・キャッシュ・集計）、`src/host/`（Cordis サービス・RPC）、`src/client/`（サイドバー UI・SVG チャート）、`locale/`（8 言語）、`docs/`、`tests/`。

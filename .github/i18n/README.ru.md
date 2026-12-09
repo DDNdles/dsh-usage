@@ -51,7 +51,7 @@
 | **Быстрый парсер** | `src/core/zstd.ts` + `dsh-parser.ts` | Нативное декодирование многофреймового Zstandard в Node 24, предфильтр O(1) до `JSON.parse`, дедупликация форков и сидов |
 | **Живые цены** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Загрузка LiteLLM `model_prices_and_context_window.json`, кураторские переопределения и скидка 50 % DeepSeek вне пиковых часов |
 | **Инкрементальный индекс** | `src/core/index-cache.ts` + `aggregator.ts` | Дисковый кэш `session-index-v1.json` по подписи файла, параллельный парсинг (6 потоков) и агрегация по 4 периодам |
-| **Боковая панель и команда** | `src/client/UsagePage.tsx` + `charts.tsx` + `/usage` | Отдельная страница в боковой панели, SVG-графики, переключатель USD/CNY и слэш-команда `/usage` |
+| **Боковая панель** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Отдельная страница в боковой панели, SVG-графики, тепловая карта и переключатель USD/CNY |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
 ```
 
 В Desktop-клиенте выберите `.tgz` в разделе **Настройки → Плагины → Установить из файла**.
@@ -86,4 +86,4 @@ SWR-отрисовка на первом кадре, фоновый прогре
 
 ## Структура
 
-`src/core/` (Zstd, парсер, цены, кэш, агрегатор), `src/host/` (Cordis-сервис, RPC, `/usage`), `src/client/` (UI и SVG-графики), `locale/` (8 языков), `docs/`, `tests/`.
+`src/core/` (Zstd, парсер, цены, кэш, агрегатор), `src/host/` (Cordis-сервис, RPC), `src/client/` (UI и SVG-графики), `locale/` (8 языков), `docs/`, `tests/`.

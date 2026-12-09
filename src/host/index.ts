@@ -2,7 +2,6 @@ import os from 'node:os';
 import path from 'node:path';
 import Schema from '@deepseek-ai/schemastery';
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths';
-import { registerUsageCommand } from './command.js';
 import { UsageRpcService } from './rpc.js';
 import { UsageService } from './service.js';
 
@@ -57,9 +56,6 @@ export function apply(ctx: any, config: UsagePluginConfig = {}) {
       service.onSessionEvent(event);
     });
   }
-
-  // Register optional `/usage` slash command when commands service is available.
-  ctx.effect(() => registerUsageCommand(ctx, service), 'dsh-usage: /usage command');
 
   // Expose Host<->Client Typert RPC service (`dshUsage`).
   new UsageRpcService(ctx, service);

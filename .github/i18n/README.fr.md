@@ -51,7 +51,7 @@
 | **Analyse rapide** | `src/core/zstd.ts` + `dsh-parser.ts` | Décodage Zstandard multi-trames natif Node 24, pré-filtrage O(1) avant `JSON.parse` et déduplication fork/seed |
 | **Tarifs en direct** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Actualisation de LiteLLM `model_prices_and_context_window.json`, surcharges curatées et remise 50 % heures creuses DeepSeek |
 | **Index incrémental** | `src/core/index-cache.ts` + `aggregator.ts` | Cache disque `session-index-v1.json` par signature de fichier, analyse parallèle (6 workers) et agrégation 4 périodes |
-| **Barre latérale & commande** | `src/client/UsagePage.tsx` + `charts.tsx` + `/usage` | Page dédiée dans la barre latérale, graphiques SVG purs, sélecteur USD/CNY et commande `/usage` |
+| **Barre latérale** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Page dédiée dans la barre latérale, graphiques SVG purs, carte de chaleur et sélecteur USD/CNY |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
 ```
 
 Dans le client Desktop, choisissez l'archive `.tgz` via **Paramètres → Plugins → Installer depuis un fichier**.
@@ -86,4 +86,4 @@ Rendu SWR dès la première image, préchauffage asynchrone au démarrage, suivi
 
 ## Structure
 
-`src/core/` (Zstd, parser, tarifs, cache, agrégateur), `src/host/` (service Cordis, RPC, `/usage`), `src/client/` (UI latérale & graphiques SVG), `locale/` (8 langues), `docs/`, `tests/`.
+`src/core/` (Zstd, parser, tarifs, cache, agrégateur), `src/host/` (service Cordis, RPC), `src/client/` (UI latérale & graphiques SVG), `locale/` (8 langues), `docs/`, `tests/`.

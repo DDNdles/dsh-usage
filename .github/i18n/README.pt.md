@@ -51,7 +51,7 @@
 | **Parser rápido** | `src/core/zstd.ts` + `dsh-parser.ts` | Decodificação Zstandard multi-frame nativa do Node 24, pré-filtro O(1) antes de `JSON.parse` e deduplicação de fork/seed |
 | **Preços ao vivo** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Busca LiteLLM `model_prices_and_context_window.json`, overrides curados e desconto 50 % DeepSeek fora de pico |
 | **Índice incremental** | `src/core/index-cache.ts` + `aggregator.ts` | Cache em disco `session-index-v1.json` por assinatura de arquivo, parse paralelo (6x) e agregação de 4 períodos |
-| **Barra lateral e comando** | `src/client/UsagePage.tsx` + `charts.tsx` + `/usage` | Página nativa na barra lateral, gráficos SVG puros, alternância USD/CNY e comando `/usage` |
+| **Barra lateral** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Página nativa na barra lateral, gráficos SVG puros, mapa de calor e alternância USD/CNY |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
 ```
 
 No cliente Desktop, escolha o `.tgz` em **Configurações → Plugins → Instalar de arquivo**.
@@ -86,4 +86,4 @@ Renderização SWR no primeiro frame, pré-aquecimento assíncrono na inicializa
 
 ## Estrutura
 
-`src/core/` (Zstd, parser, preços, cache, agregador), `src/host/` (serviço Cordis, RPC, `/usage`), `src/client/` (UI lateral e gráficos SVG), `locale/` (8 idiomas), `docs/`, `tests/`.
+`src/core/` (Zstd, parser, preços, cache, agregador), `src/host/` (serviço Cordis, RPC), `src/client/` (UI lateral e gráficos SVG), `locale/` (8 idiomas), `docs/`, `tests/`.

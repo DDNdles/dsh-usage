@@ -5,7 +5,6 @@ import path from 'node:path';
 import { Context } from '@deepseek-ai/cordis';
 import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry';
 import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway';
-import { registerUsageCommand, USAGE_COMMAND_NAME } from '../src/host/command.js';
 import { UsageRpcService } from '../src/host/rpc.js';
 import { UsageService } from '../src/host/service.js';
 
@@ -23,7 +22,7 @@ afterEach(() => {
   }
 });
 
-describe('UsageService, UsageRpcService, and /usage command', () => {
+describe('UsageService and UsageRpcService', () => {
   test('serves hot memory snapshot in <1ms and reprices in-memory on refreshPricingAndReprice', async () => {
     const root = makeTempDir('dsh-usage-svc-');
     const dshHome = path.join(root, 'home');
@@ -89,7 +88,7 @@ describe('UsageService, UsageRpcService, and /usage command', () => {
     await service.dispose();
   });
 
-  test('exposes dshUsage RPC endpoints and handles /usage command subcommands', async () => {
+  test('exposes dshUsage RPC endpoints', async () => {
     const root = makeTempDir('dsh-usage-rpc-');
     const dshHome = path.join(root, 'home');
     const dataDir = path.join(root, 'data');
@@ -101,14 +100,6 @@ describe('UsageService, UsageRpcService, and /usage command', () => {
       websocketHeartbeatIntervalMs: 2000,
       streamInboxBytes: 262144,
       websocketCompression: 'deflate',
-    });
-
-    const registered: any[] = [];
-    ctx.provide('commands', {
-      register: (def: any) => {
-        registered.push(def);
-        return () => undefined;
-      },
     });
 
     const service = new UsageService({
@@ -132,18 +123,6 @@ describe('UsageService, UsageRpcService, and /usage command', () => {
 
     await expect(rpc.call('nonexistent', {}, controller.signal)).rejects.toThrow(/Unknown dshUsage endpoint/);
 
-    const disposeCmd = registerUsageCommand(ctx, service);
-    expect(registered).toHaveLength(1);
-    expect(registered[0].name).toBe(USAGE_COMMAND_NAME);
-
-    const okRes = await registered[0].handler({ rawInput: 'today' });
-    expect(okRes.kind).toBe('success');
-    expect(okRes.text).toContain('dsh-usage');
-
-    const badRes = await registered[0].handler({ rawInput: 'bogus-arg' });
-    expect(badRes.kind).toBe('error');
-
-    disposeCmd();
     await service.dispose();
   });
 });

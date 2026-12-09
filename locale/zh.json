@@ -7,10 +7,6 @@
   "panel": {
     "nav": "Token 用量"
   },
-  "command": {
-    "label": "Token 用量",
-    "description": "查看 DeepSeek Harness 的今日/周/月/总计 Token 用量、预估费用与 TPS / TTFT"
-  },
   "page": {
     "title": "Token 用量",
     "subtitle": "仅统计本机 DeepSeek Harness 会话日志（不读取对话正文），结合上游 LiteLLM 实时价格与增量索引缓存"

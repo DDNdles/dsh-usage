@@ -828,7 +828,6 @@ function TpsDetailContent({
             {formatTps(perf.avgTps)}
             {perf.avgTps !== null && <span className="du-perf-kpi-unit">tok/s</span>}
           </span>
-          <span className="du-perf-kpi-hint">{t('perf.hintEndToEnd')}</span>
         </div>
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">{t('perf.scopeDecode')}</span>
@@ -836,7 +835,6 @@ function TpsDetailContent({
             {formatTps(perf.decodeTps)}
             {perf.decodeTps !== null && <span className="du-perf-kpi-unit">tok/s</span>}
           </span>
-          <span className="du-perf-kpi-hint">{t('perf.hintDecode')}</span>
         </div>
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">{t('perf.scopeMeanReq')}</span>
@@ -844,18 +842,12 @@ function TpsDetailContent({
             {formatTps(perf.meanReqTps)}
             {perf.meanReqTps !== null && <span className="du-perf-kpi-unit">tok/s</span>}
           </span>
-          <span className="du-perf-kpi-hint du-num">
-            {t('perf.samplesOnly', { count: perf.tpsSamples })}
-          </span>
         </div>
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">P50 / P95</span>
           <span className="du-perf-kpi-val du-num">
             {formatTps(perf.p50Tps)}
             <span className="du-perf-kpi-unit"> / {formatTps(perf.p95Tps)}</span>
-          </span>
-          <span className="du-perf-kpi-hint du-num">
-            {formatTokensCompact(perf.outputTokensMeasured)} tok
           </span>
         </div>
       </div>
@@ -961,14 +953,10 @@ function TtftDetailContent({
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">{t('perf.scopeMean')}</span>
           <span className="du-perf-kpi-val du-num">{formatTtft(perf.avgTtftMs)}</span>
-          <span className="du-perf-kpi-hint du-num">
-            {t('perf.samplesOnly', { count: perf.ttftSamples })}
-          </span>
         </div>
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">{t('perf.scopeP50')}</span>
           <span className="du-perf-kpi-val du-num">{formatTtft(perf.p50TtftMs)}</span>
-          <span className="du-perf-kpi-hint">{t('perf.hintP50')}</span>
         </div>
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">P90 / P95</span>
@@ -976,7 +964,6 @@ function TtftDetailContent({
             {formatTtft(perf.p90TtftMs)}
             <span className="du-perf-kpi-unit"> / {formatTtft(perf.p95TtftMs)}</span>
           </span>
-          <span className="du-perf-kpi-hint">{t('perf.hintTail')}</span>
         </div>
         <div className="du-perf-kpi">
           <span className="du-perf-kpi-label">{t('perf.scopeRange')}</span>
@@ -984,7 +971,6 @@ function TtftDetailContent({
             {formatTtft(perf.minTtftMs)}
             <span className="du-perf-kpi-unit"> ~ {formatTtft(perf.maxTtftMs)}</span>
           </span>
-          <span className="du-perf-kpi-hint">{t('perf.hintRange')}</span>
         </div>
       </div>
 

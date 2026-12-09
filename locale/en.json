@@ -7,10 +7,6 @@
   "panel": {
     "nav": "Usage"
   },
-  "command": {
-    "label": "Token Usage",
-    "description": "Inspect DeepSeek Harness today / 7D / 30D / total token usage, cost, and TPS / TTFT"
-  },
   "page": {
     "title": "Token Usage",
     "subtitle": "DeepSeek Harness local session logs only (never reads prompts), paired with live upstream LiteLLM pricing and incremental indexing"

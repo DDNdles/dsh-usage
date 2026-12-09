@@ -6,7 +6,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Context } from '@deepseek-ai/cordis';
 import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry';
 import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway';
-import { USAGE_COMMAND_NAME } from '../src/host/command.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const installRoot = path.join(root, '.tmp-install');
@@ -147,9 +146,8 @@ describe('packed dsh-usage in a minimal dsh context', () => {
     expect(claims('dshUsage/nonexistent')).toBe(false);
   });
 
-  test('registers the /usage slash command', () => {
-    expect(registeredCommands).toHaveLength(1);
-    expect(registeredCommands[0].name).toBe(USAGE_COMMAND_NAME);
+  test('does not register any slash command', () => {
+    expect(registeredCommands).toHaveLength(0);
   });
 });
 

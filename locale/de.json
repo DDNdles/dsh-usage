@@ -4,14 +4,25 @@
     "description": "Lokale Token-Analyse-Seitenleiste nur für DeepSeek Harness: Heute / 7T / 30T / Gesamt, Modellaufschlüsselung, Live-LiteLLM-Preise, Verlaufsdiagramm, Ringdiagramm sowie TPS & TTFT",
     "detail": "docs/DETAIL.md"
   },
-  "panel": { "nav": "Verbrauch" },
-  "command": { "label": "Token-Verbrauch", "description": "DSH-Token-Verbrauch, Kosten sowie TPS & TTFT prüfen" },
+  "panel": {
+    "nav": "Verbrauch"
+  },
   "page": {
     "title": "Token-Verbrauch",
     "subtitle": "Nur lokale DeepSeek-Harness-Protokolle (liest nie Prompts) mit Live-LiteLLM-Preisen und inkrementellem Cache"
   },
-  "periods": { "ariaLabel": "Zeitraum", "day": "Heute", "week": "7 Tage", "month": "30 Tage", "total": "Gesamt" },
-  "granularity": { "hour": "Stündlich", "day": "Täglich", "week": "Wöchentlich" },
+  "periods": {
+    "ariaLabel": "Zeitraum",
+    "day": "Heute",
+    "week": "7 Tage",
+    "month": "30 Tage",
+    "total": "Gesamt"
+  },
+  "granularity": {
+    "hour": "Stündlich",
+    "day": "Täglich",
+    "week": "Wöchentlich"
+  },
   "controls": {
     "currency": "Währung",
     "refresh": "Aktualisieren",
@@ -111,7 +122,11 @@
     "colCost": "Gesch. Kosten",
     "colReqs": "Anfragen"
   },
-  "common": { "requestsCount": "{count} Anfr.", "sessionsCount": "{count} Sitzungen", "close": "Schließen" },
+  "common": {
+    "requestsCount": "{count} Anfr.",
+    "sessionsCount": "{count} Sitzungen",
+    "close": "Schließen"
+  },
   "footer": {
     "summary": "{files} DSH-Dateien ({cached} aus Cache) · {ms}ms",
     "pricing": "Preise: {source} ({models} Modelle)"

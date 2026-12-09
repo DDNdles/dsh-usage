@@ -34,7 +34,7 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 的**本地优先 Token 用量、实时上游定价与 TPS / TTFT 性能分析侧边栏插件**。专为 DSH 打造，仅统计 DSH 本地会话日志（不混入其他编码工具数据），提供**今天 / 一周 / 一月 / 总计**四周期切换、**折线/柱状 Token 用量趋势图**、**环形分模型占比图**（配彩色 DeepSeek 鲸鱼模型图标）、**年度每日活跃热力图**、**每次打开与刷新自动同步上游 LiteLLM 价格表**，以及支持点击查看多口径趋势与明细弹窗的 **TPS / TTFT** 性能遥测，并原生融入 DSH 侧边栏与 `/usage` 命令交互。
+面向 **DeepSeek Harness (DSH)** 的**本地优先 Token 用量、实时上游定价与 TPS / TTFT 性能分析侧边栏插件**。专为 DSH 打造，仅统计 DSH 本地会话日志（不混入其他编码工具数据），提供**今天 / 一周 / 一月 / 总计**四周期切换、**折线/柱状 Token 用量趋势图**、**环形分模型占比图**（配彩色 DeepSeek 鲸鱼模型图标）、**年度每日活跃热力图**、**每次打开与刷新自动同步上游 LiteLLM 价格表**，以及支持点击查看多口径趋势与明细弹窗的 **TPS / TTFT** 性能遥测，原生融入 DSH 侧边栏。
 
 <p align="center">
   <img alt="Token 用量侧边栏界面预览" src="docs/preview.zh.svg" width="100%" />
@@ -51,7 +51,7 @@
 | **高速会话解析** | `src/core/zstd.ts` + `dsh-parser.ts` | 原生 Node 24 `zlib.zstdDecompressSync` 多帧 Zstandard 分帧解压（含解压炸弹上限保护）；`JSON.parse` 前 O(1) 行事件预过滤直接跳过 `tool/result`、`user/message` 等大体量事件；完整对齐 TokenTracker 独立 Token 字段提取、分叉/种子去重与 v1/v4 流首字时间提取 |
 | **实时上游定价** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | 每次打开与手动刷新自动拉取上游 LiteLLM `model_prices_and_context_window.json`，结合 TokenTracker 精选价格覆写、多级规范化模型匹配、离线种子回退与 DeepSeek 闲时/周末 5 折分时计费 |
 | **增量磁盘索引与聚合** | `src/core/index-cache.ts` + `aggregator.ts` | 按 `size:mtimeMs:ctimeMs` 文件签名缓存每个会话的 10 元组事件摘要至 `session-index-v1.json`，并行 6 并发仅重解析变更文件；单遍完成跨会话来源去重与今天 / 7 天 / 30 天 / 总计四周期聚合 |
-| **原生侧边栏与命令** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | 挂载至 `sidebar.panellist`（`order: 15`）与主视图 `main` 插槽，提供纯 SVG 折线/柱状趋势图、可交互环形占比图、53 周活跃热力图、彩色 DeepSeek 鲸鱼模型图标、可点击多口径 TPS/TTFT 详情弹窗、悬停定价详情卡片、USD/CNY 切换与 `/usage` 快捷命令 |
+| **原生侧边栏界面** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | 挂载至 `sidebar.panellist`（`order: 15`）与主视图 `main` 插槽，提供纯 SVG 折线/柱状趋势图、可交互环形占比图、53 周活跃热力图、彩色 DeepSeek 鲸鱼模型图标、可点击多口径 TPS/TTFT 详情弹窗、悬停定价详情卡片与 USD/CNY 切换 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-usage/releases) 下载最新 `dsh-usage-0.1.4.tgz`，或从源码自行构建打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-usage/releases) 下载最新 `dsh-usage-0.1.5.tgz`，或从源码自行构建打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-usage.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.4.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,13 +89,11 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.4.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.5.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
-安装重启后即刻自动生效：
-1. 点击左侧边栏中的 **用量（Usage）** 图标即可秒开 DSH 专属用量面板，顶部可一键切换 **今天 / 一周 / 一月 / 总计** 及 **USD / CNY** 货币显示。
-2. 在任意对话中输入 `/usage`、`/usage today`、`/usage week`、`/usage month`、`/usage total` 或 `/usage refresh` 随时查看当前用量、TPS 与 TTFT 摘要。
+安装重启后即刻自动生效：点击左侧边栏中的 **用量（Usage）** 图标即可秒开 DSH 专属用量面板，顶部可一键切换 **今天 / 一周 / 一月 / 总计** 及 **USD / CNY** 货币显示。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
 
@@ -106,7 +104,7 @@ node scripts/verify-profile.mjs --profile desktop
 | **四周期即时切换** | 顶部周期卡片条 & 分段控件 | 同时计算并展示 **今天**（24 小时粒度）、**一周**（7 日）、**一月**（30 日）、**总计**（自适应按日/按周）四个窗口，切换零等待、不重扫磁盘 |
 | **折线 / 柱状用量趋势图** | 左侧主趋势卡片 | 纯 SVG 单调三次贝塞尔面积曲线 + 柱状图自由切换，支持 **Tokens / 费用** 双维度视图与悬停十字准星、分模型明细浮层 |
 | **环形分模型占比图** | 右侧分布卡片 | 多段交互式环形图，中央动态展示总量或高亮模型占比，配合彩色 DeepSeek 鲸鱼图标图例与下方分模型明细表双向联动高亮 |
-| **年度活跃热力图** | 中部全宽卡片 | 53 周按日活跃度矩阵，自适应浅色/深色主题与四分位色阶，展示活跃天数、连续天数、最长记录与峰值日期，悬停查看当日 Token 与费用 |
+| **年度活跃热力图** | 中部全宽卡片 | 53 周按日活跃度矩阵，自适应浅色/深色主题与四分位色阶，悬停查看当日 Token 与费用明细 |
 | **可展开 TPS / TTFT 遥测** | 指标卡片 & 原生 `Modal` 弹窗 | 首页保持极简展示主指标；点击卡片打开详情弹窗，查看按时段变化趋势、多口径对比（端到端加权 / 纯解码 / 请求均值 / P50 / P90 / P95 / 极值区间）与分模型性能表 |
 | **分模型明细与实时单价** | 底部可排序明细表 | 按模型展示 Token 构成（输入 / 缓存读取 / 输出 / 推理）、请求数、缓存命中率、TPS、TTFT 与估算费用；悬停模型名查看每百万 Token 实时单价与闲时说明 |
 | **严格 DSH 原生风格** | 侧边栏独立页（`max-width: 960px`） | 完整复用官方 `Button`、`SegmentedControl`、`Modal`、`HoverCard`、`Tooltip` 与 `--dsw-alias-*` 令牌，浅色/深色主题无缝融合 |
@@ -137,16 +135,16 @@ dsh-usage/
 ├── src/
 │   ├── core/                     # 纯领域引擎：多帧 Zstd 解码、DSH 日志解析、LiteLLM+精选定价、增量磁盘索引、四周期聚合与 TPS/TTFT
 │   │   └── data/                 # TokenTracker curated-overrides.json 与离线 seed-snapshot.json
-│   ├── host/                     # Cordis 插件入口、UsageService 预热与增量脏跟踪、Typert RPC（dshUsage）与 /usage 命令
-│   └── client/                   # DSH 侧边栏主页面、纯 SVG 渐变趋势图与环形占比图、SWR 缓存与原生主题样式
+│   ├── host/                     # Cordis 插件入口、UsageService 预热与增量脏跟踪、Typert RPC（dshUsage）
+│   └── client/                   # DSH 侧边栏主页面、纯 SVG 趋势图、环形占比图与热力图、SWR 缓存与原生主题样式
 ├── locale/                       # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                         # DSH 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md / preview*.svg）
 ├── scripts/                      # build / verify / verify-profile
-└── tests/                        # 5 个测试套件（多帧 Zstd 与去重 + 定价与闲时折扣 + 缓存聚合 + Host RPC/命令 + 打包激活校验）
+└── tests/                        # 5 个测试套件（多帧 Zstd 与去重 + 定价与闲时折扣 + 缓存聚合 + Host RPC + 打包激活校验）
 ```
 
 <details>
-<summary>展开查看 dshUsage RPC 接口与 /usage 命令一览</summary>
+<summary>展开查看 dshUsage RPC 接口一览</summary>
 
 | 名称 | 类型 | 作用 |
 | --- | --- | --- |
@@ -154,6 +152,5 @@ dsh-usage/
 | `dshUsage/refresh` | Typert RPC | 并行触发增量磁盘扫描与上游 LiteLLM 价目表拉取，返回最新快照 |
 | `dshUsage/refreshPricing` | Typert RPC | 强制拉取最新上游价目表并在内存中零 I/O 重算全量费用 |
 | `dshUsage/status` | Typert RPC | 返回轻量级四周期总览、定价健康状态与扫描耗时统计 |
-| `/usage [today\|week\|month\|total\|refresh]` | 斜杠命令 | 在任意对话中即时输出四周期 Token、估算费用、TPS、TTFT 与 Top 模型排行 |
 
 </details>

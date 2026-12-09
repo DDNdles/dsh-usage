@@ -4,14 +4,25 @@
     "description": "Barra lateral local de uso de tokens exclusiva para DeepSeek Harness: hoy / 7D / 30D / total, desglose por modelo, actualización de precios LiteLLM, gráfico degradado, anillo por modelo y TPS / TTFT",
     "detail": "docs/DETAIL.md"
   },
-  "panel": { "nav": "Uso" },
-  "command": { "label": "Uso de Tokens", "description": "Ver uso de tokens, costo estimado y TPS / TTFT de DeepSeek Harness" },
+  "panel": {
+    "nav": "Uso"
+  },
   "page": {
     "title": "Uso de Tokens",
     "subtitle": "Solo registros locales de DeepSeek Harness (nunca lee prompts), con precios LiteLLM en vivo e índice incremental"
   },
-  "periods": { "ariaLabel": "Periodo", "day": "Hoy", "week": "7 Días", "month": "30 Días", "total": "Total" },
-  "granularity": { "hour": "Por hora", "day": "Diario", "week": "Semanal" },
+  "periods": {
+    "ariaLabel": "Periodo",
+    "day": "Hoy",
+    "week": "7 Días",
+    "month": "30 Días",
+    "total": "Total"
+  },
+  "granularity": {
+    "hour": "Por hora",
+    "day": "Diario",
+    "week": "Semanal"
+  },
   "controls": {
     "currency": "Moneda",
     "refresh": "Actualizar",
@@ -111,7 +122,11 @@
     "colCost": "Costo Est.",
     "colReqs": "Solicitudes"
   },
-  "common": { "requestsCount": "{count} sol.", "sessionsCount": "{count} sesiones", "close": "Cerrar" },
+  "common": {
+    "requestsCount": "{count} sol.",
+    "sessionsCount": "{count} sesiones",
+    "close": "Cerrar"
+  },
   "footer": {
     "summary": "{files} archivos DSH ({cached} en caché) · {ms}ms",
     "pricing": "Precios: {source} ({models} modelos)"

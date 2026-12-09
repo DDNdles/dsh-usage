@@ -866,12 +866,6 @@ export const USAGE_CSS = `
   margin-left: 3px;
 }
 
-.du-perf-kpi-hint {
-  font-size: 11px;
-  line-height: 15px;
-  color: var(--dsw-alias-label-tertiary);
-}
-
 .du-perf-section {
   display: flex;
   flex-direction: column;
