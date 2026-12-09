@@ -27,7 +27,6 @@
     "currency": "Währung",
     "refresh": "Aktualisieren",
     "refreshing": "Aktualisiere…",
-    "refreshTooltip": "DSH-Sitzungsprotokolle inkrementell scannen und aktuelle LiteLLM-Preise abrufen",
     "exactNum": "Exakt",
     "compactNum": "Kompakt"
   },

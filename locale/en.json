@@ -27,7 +27,6 @@
     "currency": "Currency",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
-    "refreshTooltip": "Incrementally scan DSH session logs and fetch latest upstream LiteLLM model prices",
     "exactNum": "Exact",
     "compactNum": "Compact"
   },

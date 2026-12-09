@@ -27,7 +27,6 @@
     "currency": "货币单位",
     "refresh": "刷新",
     "refreshing": "刷新中…",
-    "refreshTooltip": "增量扫描 DSH 会话日志并强制从上游 LiteLLM 拉取最新模型价格",
     "exactNum": "精确数值",
     "compactNum": "紧凑数值"
   },

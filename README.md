@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-usage/releases) 下载最新 `dsh-usage-0.1.5.tgz`，或从源码自行构建打包：
+可从 [Releases](https://github.com/DDNdles/dsh-usage/releases) 查看发布包。也可以从源码构建 `dsh-usage-0.1.6.tgz`：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-usage.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.5.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.5.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.6.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -107,7 +107,7 @@ node scripts/verify-profile.mjs --profile desktop
 | **年度活跃热力图** | 中部全宽卡片 | 53 周按日活跃度矩阵，自适应浅色/深色主题与四分位色阶，悬停查看当日 Token 与费用明细 |
 | **可展开 TPS / TTFT 遥测** | 指标卡片 & 原生 `Modal` 弹窗 | 首页保持极简展示主指标；点击卡片打开详情弹窗，查看按时段变化趋势、多口径对比（端到端加权 / 纯解码 / 请求均值 / P50 / P90 / P95 / 极值区间）与分模型性能表 |
 | **分模型明细与实时单价** | 底部可排序明细表 | 按模型展示 Token 构成（输入 / 缓存读取 / 输出 / 推理）、请求数、缓存命中率、TPS、TTFT 与估算费用；悬停模型名查看每百万 Token 实时单价与闲时说明 |
-| **严格 DSH 原生风格** | 侧边栏独立页（`max-width: 960px`） | 完整复用官方 `Button`、`SegmentedControl`、`Modal`、`HoverCard`、`Tooltip` 与 `--dsw-alias-*` 令牌，浅色/深色主题无缝融合 |
+| **严格 DSH 原生风格** | 侧边栏独立页（`max-width: 960px`） | 完整复用官方 `Button`、`SegmentedControl`、`Modal`、`HoverCard` 与 `--dsw-alias-*` 令牌，浅色/深色主题无缝融合 |
 
 <img alt="04" src=".github/assets/route-04.svg" width="100%" />
 

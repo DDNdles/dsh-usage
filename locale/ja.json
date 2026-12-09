@@ -27,7 +27,6 @@
     "currency": "通貨",
     "refresh": "更新",
     "refreshing": "更新中…",
-    "refreshTooltip": "DSH ログを増分スキャンし、上流 LiteLLM から最新価格を取得します",
     "exactNum": "正確表示",
     "compactNum": "省略表示"
   },

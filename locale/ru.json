@@ -27,7 +27,6 @@
     "currency": "Валюта",
     "refresh": "Обновить",
     "refreshing": "Обновление…",
-    "refreshTooltip": "Инкрементальное сканирование сессий DSH и загрузка свежих цен LiteLLM",
     "exactNum": "Точно",
     "compactNum": "Кратко"
   },

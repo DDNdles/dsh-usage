@@ -9,7 +9,6 @@ import {
   IconWarningOutlineRegular,
   Modal,
   SegmentedControl,
-  Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives';
 import type {
   ModelBreakdownRow,
@@ -293,22 +292,20 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
                 ]}
               />
 
-              <Tooltip label={t('controls.refreshTooltip')} side="bottom" align="end">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={refreshing}
-                  onClick={() => void handleManualRefresh()}
-                  className="du-refresh-btn"
-                  icon={
-                    <span className={`du-spin-wrap ${refreshing ? 'is-spinning' : ''}`}>
-                      <IconRefreshOutlineRegular size={14} />
-                    </span>
-                  }
-                >
-                  {refreshing ? t('controls.refreshing') : t('controls.refresh')}
-                </Button>
-              </Tooltip>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={refreshing}
+                onClick={() => void handleManualRefresh()}
+                className="du-refresh-btn"
+                icon={
+                  <span className={`du-spin-wrap ${refreshing ? 'is-spinning' : ''}`}>
+                    <IconRefreshOutlineRegular size={14} />
+                  </span>
+                }
+              >
+                {refreshing ? t('controls.refreshing') : t('controls.refresh')}
+              </Button>
             </div>
           </header>
 

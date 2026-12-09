@@ -27,7 +27,6 @@
     "currency": "Devise",
     "refresh": "Actualiser",
     "refreshing": "Actualisation…",
-    "refreshTooltip": "Analyse incrémentale des journaux DSH et actualisation des tarifs LiteLLM",
     "exactNum": "Exact",
     "compactNum": "Compact"
   },

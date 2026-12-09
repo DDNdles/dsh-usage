@@ -27,7 +27,6 @@
     "currency": "Moeda",
     "refresh": "Atualizar",
     "refreshing": "Atualizando…",
-    "refreshTooltip": "Verificação incremental das sessões DSH e busca de preços atualizados no LiteLLM",
     "exactNum": "Exato",
     "compactNum": "Compacto"
   },
