@@ -1,8 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { Context } from '@deepseek-ai/cordis';
 import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry';
 import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway';
@@ -117,6 +121,100 @@ describe('packed dsh-usage in a minimal dsh context', () => {
     expect(installed.engines.dsh).toBe('>=0.2.2-rc.1 <0.3.0');
     expect(installed.peerDependencies['@deepseek-ai/cordis']).toBe('>=4.1.0 <5.0.0');
     expect(installed.peerDependencies['@deepseek-ai/schemastery']).toBe('>=3.19.0 <4.0.0');
+    expect(installed.dsh.client.inject).toContain('@deepseek-ai/dsh-client-ui-primitives');
+  });
+
+  test('loads and renders the packed client through the DSH module loader', () => {
+    const clientPath = path.join(extractDir, 'package', 'dist', 'client.js');
+    const clientSource = fs.readFileSync(clientPath, 'utf8');
+    const requireFromProject = createRequire(import.meta.url);
+    const styleElement = { dataset: {} as Record<string, string>, textContent: '', remove() {} };
+    const icon = ({ size = 16 }: { size?: number }) =>
+      React.createElement('svg', { width: size, height: size });
+    const primitives = {
+      Button: ({ children, ...props }: Record<string, any>) =>
+        React.createElement('button', props, children),
+      HoverCard: ({ anchor }: { anchor: React.ReactNode }) =>
+        React.createElement('span', null, anchor),
+      Modal: () => null,
+      SegmentedControl: ({ label }: { label: string }) =>
+        React.createElement('div', { role: 'tablist', 'aria-label': label }),
+      IconChevronRightOutlineRegular: icon,
+      IconClockOutlineRegular: icon,
+      IconGaugeOutlineRegular: icon,
+      IconRefreshOutlineRegular: icon,
+      IconWarningOutlineRegular: icon,
+    };
+    const externalModules = new Map<string, unknown>([
+      ['react', React],
+      ['react/jsx-runtime', requireFromProject('react/jsx-runtime')],
+      ['@deepseek-ai/dsh-client-ui-primitives', primitives],
+    ]);
+    const capturedModule: { exports?: Record<string, any> } = {};
+
+    vm.runInNewContext(
+      clientSource,
+      {
+        document: {
+          createElement: () => styleElement,
+          head: { append() {} },
+        },
+        window: {
+          __ModuleLoader__: {
+            load(definition: { id: string; factory: (require: (name: string) => unknown) => unknown }) {
+              expect(definition.id).toBe('dsh-usage');
+              capturedModule.exports = definition.factory((name) => {
+                if (!externalModules.has(name)) throw new Error(`Unexpected client dependency: ${name}`);
+                return externalModules.get(name);
+              }) as Record<string, any>;
+            },
+          },
+        },
+      },
+      { filename: clientPath },
+    );
+
+    const clientExports = capturedModule.exports;
+    expect(clientExports?.apply).toBeTypeOf('function');
+
+    const registered: Array<{
+      definition: Record<string, any>;
+      component: React.ComponentType<any>;
+    }> = [];
+    const ctx = {
+      effect(setup: () => unknown) {
+        return setup();
+      },
+      locale: {
+        register() {
+          return () => undefined;
+        },
+        bind() {
+          return (key: string) => key;
+        },
+      },
+      slots: {
+        inject(_name: string, setup: () => unknown) {
+          return setup();
+        },
+        register(definition: Record<string, any>, component: React.ComponentType<any>) {
+          registered.push({ definition, component });
+          return () => undefined;
+        },
+      },
+    };
+
+    clientExports!.apply(ctx);
+    expect(registered.map((slot) => slot.definition.name)).toEqual([
+      'sidebar.panellist',
+      'main',
+    ]);
+    const mainSlot = registered.find((slot) => slot.definition.name === 'main')!;
+    const props = mainSlot.definition.inject();
+    const markup = renderToString(React.createElement(mainSlot.component, props));
+    expect(markup).toContain('data-testid="dsh-usage-page"');
+    expect(markup).toContain('du-skeleton-stack');
+    expect(styleElement.dataset.plugin).toBe('dsh-usage');
   });
 
   test('the tarball ships no source maps or sourceMappingURL comments', () => {

@@ -208,7 +208,7 @@ export interface ScanStats {
 }
 
 export interface UsageDashboardSnapshot {
-  version: 1;
+  version: 2;
   generatedAt: string;
   tzOffsetMinutes: number;
   dshHome: string;

@@ -10,6 +10,11 @@ import {
   lookupPricing,
   type CuratedOverrides,
 } from './pricing-matcher.js';
+import {
+  createSharedAbortableOperation,
+  joinSharedAbortableOperation,
+  type SharedAbortableOperation,
+} from './shared-abortable.js';
 import type {
   ModelPricingRates,
   PricingHealth,
@@ -92,7 +97,7 @@ export class PricingEngine {
   private revision = 1;
   private loaded = false;
   private infoMemo = new Map<string, PricingLookupInfo>();
-  private inFlightRefresh: Promise<boolean> | null = null;
+  private inFlightRefresh: SharedAbortableOperation<boolean> | null = null;
 
   private readonly cachePath: string | null;
   private readonly upstreamUrl: string;
@@ -148,21 +153,28 @@ export class PricingEngine {
    * When using the default GitHub raw URL, automatically falls back to jsDelivr CDN mirror
    * if `raw.githubusercontent.com` is unreachable or times out.
    */
-  async refreshUpstream(): Promise<boolean> {
-    if (this.inFlightRefresh) return this.inFlightRefresh;
+  async refreshUpstream(signal?: AbortSignal): Promise<boolean> {
+    signal?.throwIfAborted();
+    if (this.inFlightRefresh) {
+      return joinSharedAbortableOperation(this.inFlightRefresh, signal);
+    }
 
     const candidateUrls =
       this.upstreamUrl === LITELLM_PRICING_URL
         ? [LITELLM_PRICING_URL, LITELLM_PRICING_MIRROR_URL]
         : [this.upstreamUrl];
 
-    const run = (async () => {
+    let task: SharedAbortableOperation<boolean>;
+    task = createSharedAbortableOperation(async (operationSignal) => {
       const started = Date.now();
       let lastError: unknown = null;
 
       try {
         for (const url of candidateUrls) {
           const controller = new AbortController();
+          const onAbort = () => controller.abort(operationSignal.reason);
+          operationSignal.addEventListener('abort', onAbort, { once: true });
+          if (operationSignal.aborted) onAbort();
           const timer = setTimeout(() => controller.abort(), this.fetchTimeoutMs);
           try {
             const res = await this.fetchImpl(url, { signal: controller.signal });
@@ -197,9 +209,11 @@ export class PricingEngine {
             }
             return true;
           } catch (error) {
+            if (operationSignal.aborted) throw error;
             lastError = error;
           } finally {
             clearTimeout(timer);
+            operationSignal.removeEventListener('abort', onAbort);
           }
         }
 
@@ -207,12 +221,13 @@ export class PricingEngine {
         this.refreshError = lastError instanceof Error ? lastError.message : String(lastError);
         return false;
       } finally {
-        this.inFlightRefresh = null;
+        task.settled = true;
+        if (this.inFlightRefresh === task) this.inFlightRefresh = null;
       }
-    })();
+    });
 
-    this.inFlightRefresh = run;
-    return run;
+    this.inFlightRefresh = task;
+    return joinSharedAbortableOperation(task, signal);
   }
 
   getHealth(): PricingHealth {

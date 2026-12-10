@@ -12,7 +12,9 @@ type Payload = Record<string, unknown>;
 
 function optionalTzOffset(payload: Payload): number | undefined {
   const val = payload?.tzOffsetMinutes;
-  return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
+  return typeof val === 'number' && Number.isFinite(val) && val >= -720 && val <= 840
+    ? val
+    : undefined;
 }
 
 export class UsageRpcService extends TypertRemoteService {
@@ -23,31 +25,52 @@ export class UsageRpcService extends TypertRemoteService {
     super(ctx, 'dshUsage');
   }
 
-  private async invoke(endpoint: string, payload: Payload = {}): Promise<unknown> {
+  private forCurrentCaller<T extends { dshHome: string }>(snapshot: T): T {
+    const principalKind = this.ctx?.invocation?.peer?.principal?.kind;
+    if (principalKind === undefined || principalKind === 'owner') return snapshot;
+    return { ...snapshot, dshHome: '' };
+  }
+
+  private async invoke(
+    endpoint: string,
+    payload: Payload = {},
+    signal?: AbortSignal,
+  ): Promise<unknown> {
     try {
+      signal?.throwIfAborted();
       const tzOffsetMinutes = optionalTzOffset(payload);
       switch (endpoint) {
         case 'snapshot':
-          return await this.service.getSnapshot({
-            forceScan: payload?.forceScan === true,
-            refreshPricing: payload?.refreshPricing === true,
-            ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
-          });
+          return this.forCurrentCaller(
+            await this.service.getSnapshot({
+              forceScan: payload?.forceScan === true,
+              refreshPricing: payload?.refreshPricing === true,
+              ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
+              signal,
+            }),
+          );
         case 'refresh':
-          return await this.service.getSnapshot({
-            forceScan: true,
-            refreshPricing: payload?.refreshPricing !== false,
-            ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
-          });
+          return this.forCurrentCaller(
+            await this.service.getSnapshot({
+              forceScan: true,
+              refreshPricing: payload?.refreshPricing !== false,
+              ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
+              signal,
+            }),
+          );
         case 'refreshPricing':
-          return await this.service.refreshPricingAndReprice({
-            ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
-          });
+          return this.forCurrentCaller(
+            await this.service.refreshPricingAndReprice({
+              ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
+              signal,
+            }),
+          );
         case 'status': {
           const snap = await this.service.getSnapshot({
             forceScan: false,
             refreshPricing: false,
             ...(tzOffsetMinutes !== undefined ? { tzOffsetMinutes } : {}),
+            signal,
           });
           return {
             generatedAt: snap.generatedAt,
@@ -80,27 +103,27 @@ export class UsageRpcService extends TypertRemoteService {
   }
 
   @Remote
-  async call(endpoint: string, payload: Payload, _signal: AbortSignal) {
-    return this.invoke(endpoint, payload);
+  async call(endpoint: string, payload: Payload, signal: AbortSignal) {
+    return this.invoke(endpoint, payload, signal);
   }
 
   @Remote
-  async snapshot(payload: Payload, _signal: AbortSignal) {
-    return this.invoke('snapshot', payload);
+  async snapshot(payload: Payload, signal: AbortSignal) {
+    return this.invoke('snapshot', payload, signal);
   }
 
   @Remote
-  async refresh(payload: Payload, _signal: AbortSignal) {
-    return this.invoke('refresh', payload);
+  async refresh(payload: Payload, signal: AbortSignal) {
+    return this.invoke('refresh', payload, signal);
   }
 
   @Remote
-  async refreshPricing(payload: Payload, _signal: AbortSignal) {
-    return this.invoke('refreshPricing', payload);
+  async refreshPricing(payload: Payload, signal: AbortSignal) {
+    return this.invoke('refreshPricing', payload, signal);
   }
 
   @Remote
-  async status(payload: Payload, _signal: AbortSignal) {
-    return this.invoke('status', payload);
+  async status(payload: Payload, signal: AbortSignal) {
+    return this.invoke('status', payload, signal);
   }
 }

@@ -40,7 +40,7 @@
   <img alt="Token Usage Sidebar UI preview" src="../../docs/preview.svg" width="100%" />
 </p>
 
-> **Design scope & attribution**: Strictly local-first and privacy-preserving—reads only token counters and timing metadata from `session[.vN].jsonl[.zstd]`, never reading, storing, or uploading prompt text, assistant bodies, or tool payloads. Built exclusively with `@deepseek-ai/dsh-client-ui-primitives` and `--dsw-alias-*` tokens for native light & dark themes. DSH transcript parsing, multi-frame Zstandard decoding, fork/seed deduplication, TPS/TTFT metrics, and LiteLLM + curated override pricing are adapted from [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); see [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) and [LICENSE](../../LICENSE).
+> **Design scope & attribution**: Reads `session[.vN].jsonl[.zstd]` locally and parses the log fields needed for token, timestamp, and model accounting. Session bodies are not written to the plugin cache or uploaded. The UI uses `@deepseek-ai/dsh-client-ui-primitives` and `--dsw-alias-*` tokens for native light and dark themes. DSH transcript parsing, multi-frame Zstandard decoding, fork/seed deduplication, TPS/TTFT metrics, and LiteLLM + curated override pricing are adapted from [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); see [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) and [LICENSE](../../LICENSE).
 
 <img alt="01" src="../assets/route-01.svg" width="100%" />
 
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **Fast Session Parser** | `src/core/zstd.ts` + `dsh-parser.ts` | Native Node 24 `zlib.zstdDecompressSync` multi-frame Zstandard splitting (with bomb guards); O(1) line event pre-filter skipping bulky `tool/result` & `user/message` lines before `JSON.parse`; TokenTracker-parity disjoint token accounting, fork/seed dedup, and v1/v4 first-stream-token extraction |
 | **Live Upstream Pricing** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Refreshes LiteLLM's `model_prices_and_context_window.json` on every open/refresh, layered with TokenTracker curated overrides, multi-tier normalized matching, bundled offline seed fallback, and DeepSeek off-peak / weekend 50% time-of-use discounts |
-| **Incremental Index & Aggregation** | `src/core/index-cache.ts` + `aggregator.ts` | Persists 10-tuple compact event summaries keyed by `size:mtimeMs:ctimeMs` in `session-index-v1.json`; reparses only changed files with 6-way parallelism; single-pass cross-session origin dedup and 4-period (`day`/`week`/`month`/`total`) aggregation |
+| **Incremental Index & Aggregation** | `src/core/index-cache.ts` + `aggregator.ts` | Persists 10-tuple compact event summaries keyed by `size:mtimeMs:ctimeMs` in `session-index-v2.json`; reparses only changed files with 6-way parallelism; single-pass cross-session origin dedup and 4-period (`day`/`week`/`month`/`total`) aggregation |
 | **Native Sidebar UI** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Mounts in `sidebar.panellist` (`order: 15`) and `main` slot with pure-SVG area/bar chart, interactive donut chart, 53-week activity heatmap, expandable TPS/TTFT modal, per-MTok `HoverCard` pricing breakdown, and USD/CNY toggle |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -67,7 +67,7 @@
 
 ### Installation
 
-See [Releases](https://github.com/DDNdles/dsh-usage/releases) for published packages. To build `dsh-usage-0.1.6.tgz` from source:
+When a package has been published, see [Releases](https://github.com/DDNdles/dsh-usage/releases). To build `dsh-usage-0.1.8.tgz` from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-usage.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 Choose the `.tgz` in **Settings → Plugins → Install from file**, or install via the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.6.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.8.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -113,7 +113,7 @@ node scripts/verify-profile.mjs --profile desktop
 `dsh-usage` combines four latency optimizations with non-blocking upstream re-pricing so every sidebar click feels instantaneous:
 
 - **Frame-1 SWR Rendering**: The client caches the latest snapshot in memory + `localStorage`, rendering charts immediately on frame 1 while refreshing fresh stats in the background.
-- **Startup Pre-Warm + Incremental Index + Live Dirty Tracking**: Host pre-warms `session-index-v1.json` 50 ms after activation (`< 1 ms` hot memory serve) and watches `session/event` with a 1.5 s debounce to re-parse only modified transcripts.
+- **Startup Pre-Warm + Incremental Index + Live Dirty Tracking**: Host pre-warms `session-index-v2.json` 50 ms after activation (`< 1 ms` hot memory serve) and watches `session/event` with a 1.5 s debounce to re-parse only modified transcripts.
 - **O(1) Pre-Filter + Parallel Zstd Decode**: Skips bulky non-usage lines before `JSON.parse` and decodes changed `.zstd` logs with 6-way concurrency, cutting cold scan latency dramatically.
 - **Zero-I/O Live Re-Pricing**: Every sidebar open and manual refresh pulls the latest LiteLLM upstream catalog (`raw.githubusercontent.com` with automatic jsDelivr CDN mirror failover and offline cache/seed fallback), applies curated overrides and DeepSeek off-peak discounts, and re-prices in-memory summaries without touching session files again.
 

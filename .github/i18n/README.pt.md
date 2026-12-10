@@ -40,7 +40,7 @@
   <img alt="Prévia da barra lateral de uso" src="../../docs/preview.svg" width="100%" />
 </p>
 
-> **Privacidade e atribuição**: Lê apenas contadores de tokens e timestamps de `session[.vN].jsonl[.zstd]`, sem nunca ler prompts ou respostas. Baseado em [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); consulte [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) e [LICENSE](../../LICENSE).
+> **Privacidade e atribuição**: Lê `session[.vN].jsonl[.zstd]` localmente e analisa os campos necessários para contabilizar tokens, horários e modelos. O conteúdo das sessões não é gravado no cache do plugin nem enviado. A análise e as métricas são adaptadas de [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); consulte [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) e [LICENSE](../../LICENSE).
 
 <img alt="01" src="../assets/route-01.svg" width="100%" />
 
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **Parser rápido** | `src/core/zstd.ts` + `dsh-parser.ts` | Decodificação Zstandard multi-frame nativa do Node 24, pré-filtro O(1) antes de `JSON.parse` e deduplicação de fork/seed |
 | **Preços ao vivo** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Busca LiteLLM `model_prices_and_context_window.json`, overrides curados e desconto 50 % DeepSeek fora de pico |
-| **Índice incremental** | `src/core/index-cache.ts` + `aggregator.ts` | Cache em disco `session-index-v1.json` por assinatura de arquivo, parse paralelo (6x) e agregação de 4 períodos |
+| **Índice incremental** | `src/core/index-cache.ts` + `aggregator.ts` | Cache em disco `session-index-v2.json` por assinatura de arquivo, parse paralelo (6x) e agregação de 4 períodos |
 | **Barra lateral** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Página nativa na barra lateral, gráficos SVG puros, mapa de calor e alternância USD/CNY |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
 ```
 
 No cliente Desktop, escolha o `.tgz` em **Configurações → Plugins → Instalar de arquivo**.

@@ -5,9 +5,9 @@ import {
   parseDshTranscriptFile,
   type DiscoveredSessionFile,
 } from './dsh-parser.js';
-import type { ParsedSessionSummary } from './types.js';
+import type { CompactUsageEvent, ParsedSessionSummary } from './types.js';
 
-export const INDEX_CACHE_VERSION = 1;
+export const INDEX_CACHE_VERSION = 2;
 const PARSE_CONCURRENCY = 6;
 
 interface PersistedIndexFile {
@@ -26,6 +26,55 @@ export interface IndexSyncResult {
   cacheHit: boolean;
 }
 
+function isCompactUsageEvent(value: unknown): value is CompactUsageEvent {
+  if (!Array.isArray(value) || value.length !== 10) return false;
+
+  const [timestamp, key, model, input, cacheRead, cacheWrite, output, reasoning, duration, ttft] =
+    value;
+  const counters = [input, cacheRead, cacheWrite, output, reasoning];
+
+  return (
+    typeof timestamp === 'number' &&
+    Number.isFinite(timestamp) &&
+    typeof key === 'string' &&
+    key.length > 0 &&
+    typeof model === 'string' &&
+    model.length > 0 &&
+    counters.every(
+      (counter) =>
+        typeof counter === 'number' &&
+        Number.isFinite(counter) &&
+        Number.isInteger(counter) &&
+        counter >= 0,
+    ) &&
+    typeof duration === 'number' &&
+    Number.isFinite(duration) &&
+    duration >= -1 &&
+    typeof ttft === 'number' &&
+    Number.isFinite(ttft) &&
+    ttft >= -1
+  );
+}
+
+function isParsedSessionSummary(
+  filePath: string,
+  value: unknown,
+): value is ParsedSessionSummary {
+  if (!value || typeof value !== 'object') return false;
+  const summary = value as Record<string, unknown>;
+
+  return (
+    summary.filePath === filePath &&
+    typeof summary.sig === 'string' &&
+    (typeof summary.sessionId === 'string' || summary.sessionId === null) &&
+    (typeof summary.createdAt === 'number'
+      ? Number.isFinite(summary.createdAt)
+      : summary.createdAt === null) &&
+    Array.isArray(summary.events) &&
+    summary.events.every(isCompactUsageEvent)
+  );
+}
+
 async function writeAtomicJson(filePath: string, payload: unknown): Promise<void> {
   await fsp.mkdir(path.dirname(filePath), { recursive: true });
   const tempPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
@@ -42,12 +91,14 @@ async function runPool<T, R>(
   items: readonly T[],
   concurrency: number,
   worker: (item: T) => Promise<R>,
+  signal?: AbortSignal,
 ): Promise<R[]> {
   const results = new Array<R>(items.length);
   let cursor = 0;
   const count = Math.min(Math.max(1, concurrency), items.length);
   const runners = Array.from({ length: count }, async () => {
     while (true) {
+      signal?.throwIfAborted();
       const idx = cursor;
       cursor += 1;
       if (idx >= items.length) return;
@@ -82,24 +133,16 @@ export class SessionIndexCache {
 
     try {
       const raw = JSON.parse(await fsp.readFile(this.indexPath, 'utf8')) as PersistedIndexFile;
-      if (raw?.version !== INDEX_CACHE_VERSION || !raw.files || typeof raw.files !== 'object') {
+      if (
+        raw?.version !== INDEX_CACHE_VERSION ||
+        !raw.files ||
+        typeof raw.files !== 'object' ||
+        Array.isArray(raw.files)
+      ) {
         return;
       }
       for (const [filePath, summary] of Object.entries(raw.files)) {
-        if (
-          summary &&
-          typeof summary === 'object' &&
-          typeof summary.sig === 'string' &&
-          Array.isArray(summary.events)
-        ) {
-          this.entries.set(filePath, {
-            filePath: summary.filePath || filePath,
-            sig: summary.sig,
-            sessionId: typeof summary.sessionId === 'string' ? summary.sessionId : null,
-            createdAt: typeof summary.createdAt === 'number' ? summary.createdAt : null,
-            events: summary.events,
-          });
-        }
+        if (isParsedSessionSummary(filePath, summary)) this.entries.set(filePath, summary);
       }
     } catch {
       // Cache absent or corrupted -> rebuild cleanly.
@@ -109,11 +152,13 @@ export class SessionIndexCache {
   /**
    * Synchronize index against `<dshHome>/sessions` and parse only newly created or modified logs.
    */
-  async sync(dshHome: string): Promise<IndexSyncResult> {
+  async sync(dshHome: string, signal?: AbortSignal): Promise<IndexSyncResult> {
     const t0 = performance.now();
+    signal?.throwIfAborted();
     await this.loadFromDisk();
 
-    const discovered = await discoverDshSessionFiles(dshHome);
+    const discovered = await discoverDshSessionFiles(dshHome, signal);
+    signal?.throwIfAborted();
     const present = new Set<string>();
     const toParse: DiscoveredSessionFile[] = [];
     let cachedFiles = 0;
@@ -142,11 +187,16 @@ export class SessionIndexCache {
     if (toParse.length > 0) {
       const parsed = await runPool(toParse, PARSE_CONCURRENCY, async (item) => {
         try {
-          return { ok: true as const, summary: await parseDshTranscriptFile(item.filePath, item.sig) };
-        } catch {
+          return {
+            ok: true as const,
+            summary: await parseDshTranscriptFile(item.filePath, item.sig, signal),
+          };
+        } catch (error) {
+          if (signal?.aborted) throw error;
           return { ok: false as const, filePath: item.filePath };
         }
-      });
+      }, signal);
+      signal?.throwIfAborted();
 
       for (const outcome of parsed) {
         if (outcome.ok) {

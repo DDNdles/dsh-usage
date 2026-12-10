@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -23,6 +23,37 @@ afterEach(() => {
 });
 
 describe('UsageService and UsageRpcService', () => {
+  test('redacts the local DSH path for an explicitly identified non-owner peer', async () => {
+    const ctx = new Context() as any;
+    new TypertRegistry(ctx);
+    ctx.provide('invocation', { peer: { principal: { kind: 'guest' } } });
+    const service = {
+      getSnapshot: vi.fn(async () => ({ dshHome: 'C:\\Users\\private\\.dsh' })),
+    } as unknown as UsageService;
+    const rpc = new UsageRpcService(ctx, service);
+
+    await expect(rpc.snapshot({}, new AbortController().signal)).resolves.toEqual({
+      dshHome: '',
+    });
+    expect(service.getSnapshot).toHaveBeenCalledOnce();
+  });
+
+  test('falls back to the local timezone for out-of-range RPC offsets', async () => {
+    const ctx = new Context() as any;
+    new TypertRegistry(ctx);
+    let request: Record<string, unknown> | undefined;
+    const service = {
+      getSnapshot: vi.fn(async (options: Record<string, unknown>) => {
+        request = options;
+        return { dshHome: 'C:\\Users\\private\\.dsh' };
+      }),
+    } as unknown as UsageService;
+    const rpc = new UsageRpcService(ctx, service);
+
+    await rpc.snapshot({ tzOffsetMinutes: 10_000 }, new AbortController().signal);
+    expect(request).not.toHaveProperty('tzOffsetMinutes');
+  });
+
   test('serves hot memory snapshot in <1ms and reprices in-memory on refreshPricingAndReprice', async () => {
     const root = makeTempDir('dsh-usage-svc-');
     const dshHome = path.join(root, 'home');

@@ -8,7 +8,7 @@ export function formatTokensCompact(value: number): string {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(2)}K`;
+  if (n >= 1_000 && n < 9_995) return `${(n / 1_000).toFixed(2)}K`;
   return Math.round(n).toLocaleString();
 }
 
@@ -59,20 +59,6 @@ export function formatTtft(ms: number | null | undefined): string {
   return `${Math.round(ms)}ms`;
 }
 
-export function formatTimeAgo(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const ts = Date.parse(iso);
-  if (!Number.isFinite(ts)) return '—';
-  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (diffSec < 15) return 'just now';
-  if (diffSec < 60) return `${diffSec}s`;
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h`;
-  return `${Math.floor(diffHr / 24)}d`;
-}
-
 export const MODEL_PALETTE = [
   '#3A7BE0', // DeepSeek brand blue
   '#0EA5E9', // Sky cyan
@@ -86,6 +72,10 @@ export const MODEL_PALETTE = [
 
 export const OTHER_SLICE_COLOR = '#94A3B8';
 
-export function modelSliceColor(index: number): string {
-  return MODEL_PALETTE[index % MODEL_PALETTE.length]!;
+export function modelColor(model: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < model.length; index += 1) {
+    hash = Math.imul(hash ^ model.charCodeAt(index), 0x01000193);
+  }
+  return MODEL_PALETTE[(hash >>> 0) % MODEL_PALETTE.length]!;
 }

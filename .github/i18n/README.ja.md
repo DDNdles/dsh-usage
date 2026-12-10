@@ -40,7 +40,7 @@
   <img alt="トークン使用量サイドバープレビュー" src="../../docs/preview.svg" width="100%" />
 </p>
 
-> **設計境界と帰属**：プロンプト本文や応答内容は一切読み取らず、トークン数とタイムスタンプのみを集計します。解析・価格算出・TPS/TTFT ロジックは [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker) に準拠しています。詳細は [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) および [LICENSE](../../LICENSE) をご覧ください。
+> **設計境界と帰属**：`session[.vN].jsonl[.zstd]` をローカルで読み取り、Token・タイムスタンプ・モデルの集計に必要なログ項目を解析します。会話本文はプラグインのキャッシュに保存せず、外部へ送信しません。解析と TPS/TTFT の指標は [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker) を参考にしています。詳細は [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) と [LICENSE](../../LICENSE) をご覧ください。
 
 <img alt="01" src="../assets/route-01.svg" width="100%" />
 
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
 ```
 
 Desktop クライアントでは **設定 → プラグイン → ファイルからインストール** で `.tgz` を選択してください。

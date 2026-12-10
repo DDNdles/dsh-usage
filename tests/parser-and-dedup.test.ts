@@ -10,7 +10,11 @@ import {
   parseDshTranscriptText,
   sniffEventType,
 } from '../src/core/dsh-parser.js';
-import { decodeDshZstdSync, inspectDshZstdFrames } from '../src/core/zstd.js';
+import {
+  decodeDshZstdFrameSync,
+  decodeDshZstdSync,
+  inspectDshZstdFrames,
+} from '../src/core/zstd.js';
 import { deduplicateSessionEvents } from '../src/core/aggregator.js';
 import { PricingEngine } from '../src/core/pricing-engine.js';
 
@@ -49,6 +53,12 @@ describe('multi-frame zstd & DSH session parser', () => {
 
     // Enforce decompression bomb cap
     expect(() => decodeDshZstdSync(combined, 16)).toThrow(/exceeds 16 bytes/);
+    expect(() => decodeDshZstdFrameSync(frame1, 2)).toThrow();
+  });
+
+  test('rejects a zstd frame that declares an excessive decoder window', () => {
+    const oversizedWindowFrame = Buffer.from([0x28, 0xb5, 0x2f, 0xfd, 0x00, 0xf7]);
+    expect(() => inspectDshZstdFrames(oversizedWindowFrame)).toThrow(/window exceeds/);
   });
 
   test('sniffEventType rapidly classifies JSONL lines before JSON.parse', () => {
@@ -217,6 +227,44 @@ describe('multi-frame zstd & DSH session parser', () => {
     expect(activeSessions).toBe(2);
     expect(events).toHaveLength(2);
     expect(events.reduce((sum, e) => sum + e.total, 0)).toBe(750 + 150);
+  });
+
+  test('uses the serialized seedLength header when an end-seed marker is absent', () => {
+    const t0 = Date.UTC(2026, 9, 10, 8, 0, 0);
+    const text = [
+      JSON.stringify({ type: 'session', id: 'seeded', seedLength: 2 }),
+      JSON.stringify({
+        type: 'assistant/message',
+        seq: 0,
+        time: t0 + 1000,
+        data: {
+          message: { id: 'inherited-1', source: { model: 'deepseek-v4.1-flash' } },
+          usage: { inputTokens: 1000, outputTokens: 100 },
+        },
+      }),
+      JSON.stringify({
+        type: 'assistant/message',
+        seq: 1,
+        time: t0 + 2000,
+        data: {
+          message: { id: 'inherited-2', source: { model: 'deepseek-v4.1-flash' } },
+          usage: { inputTokens: 1000, outputTokens: 100 },
+        },
+      }),
+      JSON.stringify({
+        type: 'assistant/message',
+        seq: 2,
+        time: t0 + 3000,
+        data: {
+          message: { id: 'child-message', source: { model: 'deepseek-v4.1-flash' } },
+          usage: { inputTokens: 200, outputTokens: 50 },
+        },
+      }),
+    ].join('\n');
+
+    const summary = parseDshTranscriptText(text, '/sessions/p/seeded/session.v4.jsonl', 'sig');
+
+    expect(summary.events.map((event) => event[1])).toEqual(['a:child-message']);
   });
 
   test('discovers and parses multi-frame .jsonl.zstd files from <dshHome>/sessions', async () => {

@@ -667,7 +667,7 @@ export function buildDashboardSnapshot(params: {
   const totalMs = Math.round((params.scanStats.scanMs + aggregateMs) * 100) / 100;
 
   return {
-    version: 1,
+    version: 2,
     generatedAt: new Date(nowMs).toISOString(),
     tzOffsetMinutes,
     dshHome: params.dshHome,

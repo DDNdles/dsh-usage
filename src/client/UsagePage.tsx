@@ -36,12 +36,12 @@ import {
   formatTokensExact,
   formatTps,
   formatTtft,
-  modelSliceColor,
+  modelColor,
   type CurrencyCode,
 } from './format.js';
 import { rpc } from './rpc.js';
 
-const SNAPSHOT_STORAGE_KEY = 'dsh-usage:snapshot:v2';
+const SNAPSHOT_STORAGE_KEY = 'dsh-usage:snapshot:v3';
 const CURRENCY_STORAGE_KEY = 'dsh-usage:currency:v1';
 const PERIOD_STORAGE_KEY = 'dsh-usage:period:v1';
 const PERIODS: readonly PeriodKey[] = ['day', 'week', 'month', 'total'];
@@ -70,12 +70,13 @@ function writeStorage(key: string, value: string): void {
 }
 
 function loadInitialSnapshot(): UsageDashboardSnapshot | null {
-  if (memorySnapshot) return memorySnapshot;
+  if (memorySnapshot?.version === 2) return memorySnapshot;
+  memorySnapshot = null;
   const raw = readStorage(SNAPSHOT_STORAGE_KEY);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as UsageDashboardSnapshot;
-    if (parsed?.version === 1 && parsed.periods?.total && parsed.heatmap) {
+    if (parsed?.version === 2 && parsed.periods?.total && parsed.heatmap) {
       memorySnapshot = parsed;
       return parsed;
     }
@@ -216,8 +217,8 @@ export function UsageDashboardPage({ ctx, t }: { ctx: any; t: Translator }) {
   const modelColorIndex = useMemo(() => {
     const map = new Map<string, string>();
     const list = activePeriod?.models ?? [];
-    for (let i = 0; i < list.length; i += 1) {
-      map.set(list[i]!.model, modelSliceColor(i));
+    for (const row of list) {
+      map.set(row.model, modelColor(row.model));
     }
     return map;
   }, [activePeriod]);

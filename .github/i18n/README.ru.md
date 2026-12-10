@@ -40,7 +40,7 @@
   <img alt="Предпросмотр боковой панели использования" src="../../docs/preview.svg" width="100%" />
 </p>
 
-> **Приватность и благодарности**: Читает только счётчики токенов и метки времени из `session[.vN].jsonl[.zstd]`, никогда не читая промпты и ответы. Парсинг, дедупликация и расчёт цен основаны на [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); подробности см. в [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) и [LICENSE](../../LICENSE).
+> **Приватность и благодарности**: Локально читает `session[.vN].jsonl[.zstd]` и разбирает поля, необходимые для учёта токенов, времени и моделей. Содержимое диалогов не записывается в кэш плагина и не отправляется наружу. Анализ и метрики основаны на [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); подробности см. в [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) и [LICENSE](../../LICENSE).
 
 <img alt="01" src="../assets/route-01.svg" width="100%" />
 
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **Быстрый парсер** | `src/core/zstd.ts` + `dsh-parser.ts` | Нативное декодирование многофреймового Zstandard в Node 24, предфильтр O(1) до `JSON.parse`, дедупликация форков и сидов |
 | **Живые цены** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Загрузка LiteLLM `model_prices_and_context_window.json`, кураторские переопределения и скидка 50 % DeepSeek вне пиковых часов |
-| **Инкрементальный индекс** | `src/core/index-cache.ts` + `aggregator.ts` | Дисковый кэш `session-index-v1.json` по подписи файла, параллельный парсинг (6 потоков) и агрегация по 4 периодам |
+| **Инкрементальный индекс** | `src/core/index-cache.ts` + `aggregator.ts` | Дисковый кэш `session-index-v2.json` по подписи файла, параллельный парсинг (6 потоков) и агрегация по 4 периодам |
 | **Боковая панель** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Отдельная страница в боковой панели, SVG-графики, тепловая карта и переключатель USD/CNY |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
 ```
 
 В Desktop-клиенте выберите `.tgz` в разделе **Настройки → Плагины → Установить из файла**.

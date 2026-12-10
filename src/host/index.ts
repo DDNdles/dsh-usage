@@ -32,7 +32,7 @@ function resolveEffectiveDshHome(config: UsagePluginConfig): string {
 
 function resolveDataDir(dshHome: string, config: UsagePluginConfig): string {
   const configured = typeof config?.dataDir === 'string' ? config.dataDir.trim() : '';
-  if (configured) return configured;
+  if (configured) return path.resolve(configured);
   return path.join(dshHome, 'dsh-usage');
 }
 

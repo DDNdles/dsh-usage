@@ -40,7 +40,7 @@
   <img alt="Vorschau der Nutzungs-Seitenleiste" src="../../docs/preview.svg" width="100%" />
 </p>
 
-> **Datenschutz & Quellen**: Liest ausschließlich Token-Zähler und Zeitstempel aus `session[.vN].jsonl[.zstd]` — niemals Prompts oder Antworten. Parsing, Deduplizierung, TPS/TTFT und Preisquellen basieren auf [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); Details siehe [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) und [LICENSE](../../LICENSE).
+> **Datenschutz & Quellen**: Liest `session[.vN].jsonl[.zstd]` lokal und verarbeitet die erforderlichen Logfelder für Token, Zeitstempel und Modelle. Sitzungsinhalte werden weder im Plugin-Cache gespeichert noch hochgeladen. Analyse, Deduplizierung, TPS/TTFT und Preisquellen basieren auf [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker); Details siehe [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) und [LICENSE](../../LICENSE).
 
 <img alt="01" src="../assets/route-01.svg" width="100%" />
 
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **Schneller Parser** | `src/core/zstd.ts` + `dsh-parser.ts` | Multi-Frame-Zstandard-Dekodierung (Node 24 nativ), O(1)-Zeilenfilter vor `JSON.parse`, Fork-/Seed-Deduplizierung |
 | **Live-Preise** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | Frischer Abruf von LiteLLM `model_prices_and_context_window.json`, kuratierte Overrides und 50 % DeepSeek-Off-Peak-Rabatt |
-| **Inkrementeller Cache** | `src/core/index-cache.ts` + `aggregator.ts` | Persistenter Index (`session-index-v1.json`) per Dateisignatur, 6-fach paralleles Parsen, 4-Zeiträume-Aggregation |
+| **Inkrementeller Cache** | `src/core/index-cache.ts` + `aggregator.ts` | Persistenter Index (`session-index-v2.json`) per Dateisignatur, 6-fach paralleles Parsen, 4-Zeiträume-Aggregation |
 | **Seitenleiste** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | Natives DSH-Seitenleistenpanel, reine SVG-Diagramme, Aktivitäts-Heatmap und USD/CNY-Umschalter |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
 ```
 
 Im Desktop-Client wählen Sie die `.tgz`-Datei unter **Einstellungen → Plugins → Aus Datei installieren**.

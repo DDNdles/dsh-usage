@@ -24,6 +24,35 @@ afterEach(() => {
 });
 
 describe('pricing engine & DeepSeek off-peak discounts', () => {
+  test('aborts the shared upstream request when its only caller cancels', async () => {
+    let requestSignal: AbortSignal | undefined;
+    let markStarted: () => void = () => {};
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    const engine = new PricingEngine({
+      fetchImpl: async (_url, init) => {
+        requestSignal = init?.signal;
+        markStarted();
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener(
+            'abort',
+            () => reject(init.signal?.reason),
+            { once: true },
+          );
+        });
+      },
+    });
+    const caller = new AbortController();
+    const pending = engine.refreshUpstream(caller.signal);
+
+    await started;
+    caller.abort();
+
+    await expect(pending).rejects.toBeDefined();
+    expect(requestSignal?.aborted).toBe(true);
+  });
+
   test('resolves curated overrides, canonical providers, free suffixes, and unpriced models', () => {
     const engine = new PricingEngine();
 

@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    name: Build and publish package
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify
+      - run: npm audit --omit=dev
+      - name: Build release package
+        run: mkdir -p release && npm pack --pack-destination release
+      - name: Generate SHA-256 checksum
+        working-directory: release
+        run: sha256sum dsh-usage-*.tgz > SHA256SUMS
+      - name: Attest package provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: release/dsh-usage-*.tgz
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" release/dsh-usage-*.tgz release/SHA256SUMS --generate-notes

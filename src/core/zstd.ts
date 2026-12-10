@@ -2,6 +2,7 @@ import zlib from 'node:zlib';
 
 export const DSH_SESSION_LOG_MAX_BYTES = 64 * 1024 * 1024;
 export const DSH_SESSION_TEXT_MAX_BYTES = 128 * 1024 * 1024;
+export const DSH_SESSION_ZSTD_MAX_WINDOW_BYTES = 128 * 1024 * 1024;
 
 export interface ZstdFrameRange {
   start: number;
@@ -86,6 +87,11 @@ export function inspectDshZstdFrames(
       const windowDescriptor = input[offset++]!;
       const windowBase = 2 ** (10 + (windowDescriptor >>> 3));
       windowSize = windowBase + (windowBase / 8) * (windowDescriptor & 0x07);
+      if (windowSize > DSH_SESSION_ZSTD_MAX_WINDOW_BYTES) {
+        throw new Error(
+          `DeepSeek Harness zstd window exceeds ${DSH_SESSION_ZSTD_MAX_WINDOW_BYTES} bytes`,
+        );
+      }
     }
     need(dictionaryIdBytes, 'dictionary id');
     offset += dictionaryIdBytes;
@@ -157,12 +163,19 @@ export function inspectDshZstdFrames(
 /**
  * Decode a single isolated Zstandard frame using Node >= 22.15 / 24 native zlib.
  */
-export function decodeDshZstdFrameSync(frameBytes: Buffer): Buffer {
-  const fn = (zlib as unknown as { zstdDecompressSync?: (buf: Buffer) => Buffer }).zstdDecompressSync;
+export function decodeDshZstdFrameSync(
+  frameBytes: Buffer,
+  maxOutputBytes: number = DSH_SESSION_TEXT_MAX_BYTES,
+): Buffer {
+  const fn = (
+    zlib as unknown as {
+      zstdDecompressSync?: (buf: Buffer, options?: { maxOutputLength?: number }) => Buffer;
+    }
+  ).zstdDecompressSync;
   if (typeof fn !== 'function') {
     throw new Error('Node 24+ native zlib.zstdDecompressSync is required to decode .zstd session logs');
   }
-  return fn(frameBytes);
+  return fn(frameBytes, { maxOutputLength: maxOutputBytes });
 }
 
 /**
@@ -178,7 +191,11 @@ export function decodeDshZstdSync(
   const parts: Buffer[] = [];
   let total = 0;
   for (const frame of inspected.frameRanges) {
-    const decoded = decodeDshZstdFrameSync(input.subarray(frame.start, frame.end));
+    const remainingOutputBytes = maxOutputBytes - total;
+    const decoded = decodeDshZstdFrameSync(
+      input.subarray(frame.start, frame.end),
+      remainingOutputBytes,
+    );
     total += decoded.length;
     if (total > maxOutputBytes) {
       throw new Error(`DeepSeek Harness decompressed session log exceeds ${maxOutputBytes} bytes`);

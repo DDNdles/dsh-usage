@@ -40,7 +40,7 @@
   <img alt="Token 用量侧边栏界面预览" src="docs/preview.zh.svg" width="100%" />
 </p>
 
-> **设计边界与致谢**：插件坚持严格本地优先与隐私边界——只读取 `session[.vN].jsonl[.zstd]` 的 Token 计数与时间戳元数据，绝不读取、存储或上传任何 Prompt 正文、助手回复或工具参数；UI 全部采用 `@deepseek-ai/dsh-client-ui-primitives` 与 `--dsw-alias-*` 原生主题变量，自动适配浅色与深色模式。核心 DSH 会话日志解析、多帧 Zstandard 解压、分叉/种子去重、TPS/TTFT 统计口径与 LiteLLM + 精选覆写定价体系参照 [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker) 适配，完整归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [LICENSE](LICENSE)。
+> **设计边界与致谢**：插件在本地读取 `session[.vN].jsonl[.zstd]`，筛选并解析必要日志行以提取 Token、时间戳和模型等字段；会话正文不会写入插件缓存或上传。UI 采用 `@deepseek-ai/dsh-client-ui-primitives` 与 `--dsw-alias-*` 原生主题变量，自动适配浅色与深色模式。核心 DSH 会话日志解析、多帧 Zstandard 解压、分叉/种子去重、TPS/TTFT 统计口径与 LiteLLM + 精选覆写定价体系参照 [`xiufengsun/TokenTracker`](https://github.com/xiufengsun/TokenTracker) 适配，完整归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [LICENSE](LICENSE)。
 
 <img alt="01" src=".github/assets/route-01.svg" width="100%" />
 
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **高速会话解析** | `src/core/zstd.ts` + `dsh-parser.ts` | 原生 Node 24 `zlib.zstdDecompressSync` 多帧 Zstandard 分帧解压（含解压炸弹上限保护）；`JSON.parse` 前 O(1) 行事件预过滤直接跳过 `tool/result`、`user/message` 等大体量事件；完整对齐 TokenTracker 独立 Token 字段提取、分叉/种子去重与 v1/v4 流首字时间提取 |
 | **实时上游定价** | `src/core/pricing-engine.ts` + `pricing-matcher.ts` | 每次打开与手动刷新自动拉取上游 LiteLLM `model_prices_and_context_window.json`，结合 TokenTracker 精选价格覆写、多级规范化模型匹配、离线种子回退与 DeepSeek 闲时/周末 5 折分时计费 |
-| **增量磁盘索引与聚合** | `src/core/index-cache.ts` + `aggregator.ts` | 按 `size:mtimeMs:ctimeMs` 文件签名缓存每个会话的 10 元组事件摘要至 `session-index-v1.json`，并行 6 并发仅重解析变更文件；单遍完成跨会话来源去重与今天 / 7 天 / 30 天 / 总计四周期聚合 |
+| **增量磁盘索引与聚合** | `src/core/index-cache.ts` + `aggregator.ts` | 按 `size:mtimeMs:ctimeMs` 文件签名缓存每个会话的 10 元组事件摘要至 `session-index-v2.json`，并行 6 并发仅重解析变更文件；单遍完成跨会话来源去重与今天 / 7 天 / 30 天 / 总计四周期聚合 |
 | **原生侧边栏界面** | `src/client/UsagePage.tsx` + `charts.tsx` + `src/host/rpc.ts` | 挂载至 `sidebar.panellist`（`order: 15`）与主视图 `main` 插槽，提供纯 SVG 折线/柱状趋势图、可交互环形占比图、53 周活跃热力图、彩色 DeepSeek 鲸鱼模型图标、可点击多口径 TPS/TTFT 详情弹窗、悬停定价详情卡片与 USD/CNY 切换 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可从 [Releases](https://github.com/DDNdles/dsh-usage/releases) 查看发布包。也可以从源码构建 `dsh-usage-0.1.6.tgz`：
+有正式发布包后，可从 [Releases](https://github.com/DDNdles/dsh-usage/releases) 查看。也可以从源码构建 `dsh-usage-0.1.8.tgz`：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-usage.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.6.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.6.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-usage-0.1.8.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -116,7 +116,7 @@ node scripts/verify-profile.mjs --profile desktop
 为兼顾**每次点开秒开**、**大日志量高速统计**与**价格始终最新**，`dsh-usage` 采用四层加速与独立重定价架构：
 
 - **首帧零等待渲染（SWR 双层快照）**：客户端将上一次快照缓存在内存与 `localStorage`，每次点击侧边栏首帧即可立即渲染完整图表与数据，同时在后台无感同步最新快照。
-- **启动预热 + 增量文件索引 + 实时脏跟踪**：宿主插件启动 50ms 后异步预热 `session-index-v1.json`，热内存命中 `< 1ms`；监听 `session/event` 并在 1.5s 防抖后仅增量重解析变动会话文件，不再重复解压未修改的 `.zstd` 归档。
+- **启动预热 + 增量文件索引 + 实时脏跟踪**：宿主插件启动 50ms 后异步预热 `session-index-v2.json`，热内存命中 `< 1ms`；监听 `session/event` 并在 1.5s 防抖后仅增量重解析变动会话文件，不再重复解压未修改的 `.zstd` 归档。
 - **O(1) 预过滤 + 并行分帧解码**：读取 `.jsonl` / `.jsonl.zstd` 时在 `JSON.parse` 之前直接跳过 `tool/result`、`user/message`、非结束 `assistant/chunk` 等冗余行，结合 6 并发工作池，冷启动解析百余个压缩会话仍可在秒级内完成。
 - **上游价目表无感热刷新**：每次打开面板或点击刷新按钮都会强制拉取最新 LiteLLM 上游价目表（主源 `raw.githubusercontent.com`，超时自动切换 jsDelivr CDN 镜像，离线无缝回退本地缓存与种子快照），叠加 TokenTracker 精选模型覆写与 DeepSeek 北京时间闲时/周末 5 折规则，随后仅在内存中对已索引摘要执行重定价，完全不阻塞图表展示，也不触发二次磁盘解压。
 

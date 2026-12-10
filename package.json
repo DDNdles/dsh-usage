@@ -1,6 +1,6 @@
 {
   "name": "dsh-usage",
-  "version": "0.1.6",
+  "version": "0.1.8",
   "private": true,
   "description": "Local-first DeepSeek Harness token usage, live upstream pricing, and TPS/TTFT analytics sidebar for DeepSeek Harness",
   "icon": "./icon.svg",
@@ -33,6 +33,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:tests": "tsc -p tsconfig.test.json --noEmit",
     "test": "vitest run --config vitest.config.ts",
+    "prepack": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:context": "node scripts/verify-profile.mjs --context"
   },
@@ -45,6 +46,8 @@
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/dsh-api-gateway": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-home-paths": "0.2.2-rc.5",
     "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.1",
     "@deepseek-ai/dsh-typert-registry": "0.2.2-rc.1",
     "@deepseek-ai/schemastery": "3.19.0",
@@ -65,6 +68,7 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-primitives",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar"

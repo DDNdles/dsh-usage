@@ -11,6 +11,28 @@ import {
 const DSH_SESSION_LOG_PATTERN = /^session(?:\.v\d+)?\.jsonl(?:\.zstd)?$/;
 const MIN_DSH_TIMESTAMP_MS = Date.UTC(2020, 0, 1);
 const MAX_STEP_DURATION_MS = 60 * 60 * 1000;
+const DISCOVERY_CONCURRENCY = 8;
+
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  worker: (item: T) => Promise<R>,
+  signal?: AbortSignal,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const count = Math.min(DISCOVERY_CONCURRENCY, items.length);
+  const runners = Array.from({ length: count }, async () => {
+    while (true) {
+      signal?.throwIfAborted();
+      const index = cursor;
+      cursor += 1;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index]!);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
 
 /**
  * Relevant DSH JSONL event types for token accounting, deduplication, and TPS/TTFT timing.
@@ -244,51 +266,64 @@ export function selectDshTranscriptName(
  * in parallel and return their stat signatures so unchanged files can be served straight from
  * the persistent index cache without ever opening or decompressing them.
  */
-export async function discoverDshSessionFiles(dshHome: string): Promise<DiscoveredSessionFile[]> {
+export async function discoverDshSessionFiles(
+  dshHome: string,
+  signal?: AbortSignal,
+): Promise<DiscoveredSessionFile[]> {
+  signal?.throwIfAborted();
   const sessionsRoot = path.join(dshHome, 'sessions');
   const projects = await safeReaddir(sessionsRoot);
+  signal?.throwIfAborted();
   if (projects.length === 0) return [];
 
   const projectDirs = projects
     .filter((entry) => entry.isDirectory())
     .map((entry) => path.join(sessionsRoot, entry.name));
 
-  const perProject = await Promise.all(
-    projectDirs.map(async (projectDir) => {
+  const perProject = await mapWithConcurrency(
+    projectDirs,
+    async (projectDir) => {
+      signal?.throwIfAborted();
       const sessions = await safeReaddir(projectDir);
+      signal?.throwIfAborted();
       const sessionDirs = sessions
         .filter((entry) => entry.isDirectory())
         .map((entry) => path.join(projectDir, entry.name));
 
-      const found: DiscoveredSessionFile[] = [];
-      await Promise.all(
-        sessionDirs.map(async (sessionDir) => {
+      return mapWithConcurrency(
+        sessionDirs,
+        async (sessionDir) => {
+          signal?.throwIfAborted();
           const artifacts = await safeReaddir(sessionDir);
+          signal?.throwIfAborted();
           const matching = artifacts.filter(
             (artifact) => artifact.isFile() && isDshSessionLogName(artifact.name),
           );
-          if (matching.length === 0) return;
+          if (matching.length === 0) return [] as DiscoveredSessionFile[];
 
           if (matching.length === 1) {
             const full = path.join(sessionDir, matching[0]!.name);
             try {
               const stat = await fsp.stat(full);
-              if (!stat.isFile()) return;
-              found.push({
-                filePath: full,
-                sig: `${stat.size}:${Math.trunc(stat.mtimeMs)}:${Math.trunc(stat.ctimeMs)}`,
-                size: stat.size,
-                mtimeMs: stat.mtimeMs,
-              });
+              if (!stat.isFile()) return [];
+              return [
+                {
+                  filePath: full,
+                  sig: `${stat.size}:${Math.trunc(stat.mtimeMs)}:${Math.trunc(stat.ctimeMs)}`,
+                  size: stat.size,
+                  mtimeMs: stat.mtimeMs,
+                },
+              ];
             } catch {
               // File vanished mid-scan.
             }
-            return;
+            return [];
           }
 
           const ranked = (
-            await Promise.all(
-              matching.map(async (artifact) => {
+            await mapWithConcurrency(
+              matching,
+              async (artifact) => {
                 const full = path.join(sessionDir, artifact.name);
                 try {
                   const stat = await fsp.stat(full);
@@ -303,7 +338,8 @@ export async function discoverDshSessionFiles(dshHome: string): Promise<Discover
                 } catch {
                   return null;
                 }
-              }),
+              },
+              signal,
             )
           ).filter((item): item is NonNullable<typeof item> => item !== null);
 
@@ -311,21 +347,26 @@ export async function discoverDshSessionFiles(dshHome: string): Promise<Discover
           if (selected) {
             const match = ranked.find((item) => item.full === selected.full);
             if (match) {
-              found.push({
-                filePath: match.full,
-                sig: match.sig,
-                size: match.size,
-                mtimeMs: match.mtimeMs,
-              });
+              return [
+                {
+                  filePath: match.full,
+                  sig: match.sig,
+                  size: match.size,
+                  mtimeMs: match.mtimeMs,
+                },
+              ];
             }
           }
-        }),
+          return [];
+        },
+        signal,
       );
-      return found;
-    }),
+    },
+    signal,
   );
 
-  const flat = perProject.flat();
+  signal?.throwIfAborted();
+  const flat = perProject.flat(2);
   flat.sort((a, b) => a.filePath.localeCompare(b.filePath));
   return flat;
 }
@@ -338,7 +379,9 @@ export function parseDshTranscriptText(
   text: string,
   filePath: string,
   sig: string,
+  signal?: AbortSignal,
 ): ParsedSessionSummary {
+  signal?.throwIfAborted();
   let sessionId: string | null = null;
   let createdAt: number | null = null;
   let fallbackModel: string | null = null;
@@ -358,6 +401,7 @@ export function parseDshTranscriptText(
   let lineIndex = 0;
 
   while (lineStart <= textLen) {
+    if (lineIndex % 256 === 0) signal?.throwIfAborted();
     let lineEnd = text.indexOf('\n', lineStart);
     if (lineEnd < 0) lineEnd = textLen;
     if (lineEnd > lineStart) {
@@ -573,17 +617,21 @@ export function parseDshTranscriptText(
 export async function parseDshTranscriptFile(
   filePath: string,
   knownSig?: string,
+  signal?: AbortSignal,
 ): Promise<ParsedSessionSummary> {
+  signal?.throwIfAborted();
   const handle = await fsp.open(filePath, 'r');
   try {
     const stat = await handle.stat();
+    signal?.throwIfAborted();
     if (!stat.isFile()) {
       throw new Error(`Not a file: ${filePath}`);
     }
     if (stat.size > DSH_SESSION_LOG_MAX_BYTES) {
       throw new Error(`DeepSeek Harness session log exceeds ${DSH_SESSION_LOG_MAX_BYTES} bytes`);
     }
-    const data = await handle.readFile();
+    const data = await handle.readFile({ signal });
+    signal?.throwIfAborted();
     if (data.length > DSH_SESSION_LOG_MAX_BYTES) {
       throw new Error(`DeepSeek Harness session log exceeds ${DSH_SESSION_LOG_MAX_BYTES} bytes`);
     }
@@ -601,7 +649,7 @@ export async function parseDshTranscriptFile(
       finalStat.size === data.length
         ? knownSig ?? `${finalStat.size}:${Math.trunc(finalStat.mtimeMs)}:${Math.trunc(finalStat.ctimeMs)}`
         : `${finalStat.size}:-1:${Math.trunc(finalStat.ctimeMs)}`;
-    return parseDshTranscriptText(text, filePath, sig);
+    return parseDshTranscriptText(text, filePath, sig, signal);
   } finally {
     await handle.close().catch(() => undefined);
   }

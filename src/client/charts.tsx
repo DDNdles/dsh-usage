@@ -8,7 +8,7 @@ import {
   formatTokensExact,
   formatTps,
   formatTtft,
-  modelSliceColor,
+  modelColor,
   type CurrencyCode,
 } from './format.js';
 
@@ -515,7 +515,7 @@ export function buildDonutSlices(
       tokens: item.row.tokens.total,
       costUsd: item.row.costUsd,
       share: item.value / total,
-      color: modelSliceColor(i),
+      color: modelColor(item.row.model),
       isOther: false,
     });
   }

@@ -2,6 +2,11 @@ import path from 'node:path';
 import { buildDashboardSnapshot } from '../core/aggregator.js';
 import { SessionIndexCache, type IndexSyncResult } from '../core/index-cache.js';
 import { LITELLM_PRICING_URL, PricingEngine } from '../core/pricing-engine.js';
+import {
+  createSharedAbortableOperation,
+  joinSharedAbortableOperation,
+  type SharedAbortableOperation,
+} from '../core/shared-abortable.js';
 import type { UsageDashboardSnapshot } from '../core/types.js';
 
 export interface UsageServiceOptions {
@@ -17,6 +22,7 @@ export interface SnapshotRequestOptions {
   refreshPricing?: boolean;
   tzOffsetMinutes?: number;
   nowMs?: number;
+  signal?: AbortSignal;
 }
 
 const DEFAULT_HOT_TTL_MS = 15_000;
@@ -34,7 +40,7 @@ export class UsageService {
   private dirty = true;
   private disposed = false;
 
-  private inFlightSync: Promise<UsageDashboardSnapshot> | null = null;
+  private inFlightSync: SharedAbortableOperation<UsageDashboardSnapshot> | null = null;
   private warmTimer: ReturnType<typeof setTimeout> | null = null;
   private dirtyTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -42,7 +48,7 @@ export class UsageService {
     this.hotTtlMs = options.hotTtlMs ?? DEFAULT_HOT_TTL_MS;
     const persistent = Boolean(options.dataDir && options.dataDir !== ':memory:');
     this.indexCache = new SessionIndexCache(
-      persistent ? path.join(options.dataDir, 'session-index-v1.json') : null,
+      persistent ? path.join(options.dataDir, 'session-index-v2.json') : null,
     );
     this.pricingEngine = new PricingEngine({
       ...(persistent ? { cachePath: path.join(options.dataDir, 'pricing-cache.json') } : {}),
@@ -99,6 +105,7 @@ export class UsageService {
    * Serves directly from hot memory (<1ms) whenever clean and within TTL.
    */
   async getSnapshot(req: SnapshotRequestOptions = {}): Promise<UsageDashboardSnapshot> {
+    req.signal?.throwIfAborted();
     const nowMs = req.nowMs ?? Date.now();
     const tzOffsetMinutes =
       typeof req.tzOffsetMinutes === 'number' && Number.isFinite(req.tzOffsetMinutes)
@@ -131,52 +138,69 @@ export class UsageService {
       };
     }
 
-    if (this.inFlightSync && !wantFreshPrice && !wantScan) {
-      return this.inFlightSync;
-    }
-
-    const work = (async () => {
-      const [syncResult] = await Promise.all([
-        this.indexCache.sync(this.options.dshHome),
-        wantFreshPrice
-          ? this.pricingEngine.refreshUpstream()
-          : this.pricingEngine.loadFromDiskCache(),
-      ]);
-
-      this.lastSyncResult = syncResult;
-      this.lastSyncAt = Date.now();
-      this.lastTzOffsetMinutes = tzOffsetMinutes;
-      this.lastPricingRevision = this.pricingEngine.getRevision();
-      this.dirty = false;
-
-      const snapshot = buildDashboardSnapshot({
-        summaries: syncResult.summaries,
-        pricingEngine: this.pricingEngine,
-        dshHome: this.options.dshHome,
-        scanStats: {
-          totalFiles: syncResult.totalFiles,
-          parsedFiles: syncResult.parsedFiles,
-          cachedFiles: syncResult.cachedFiles,
-          skippedFiles: syncResult.skippedFiles,
-          scanMs: syncResult.scanMs,
-          cacheHit: syncResult.cacheHit,
-        },
-        nowMs,
-        tzOffsetMinutes,
-      });
-
-      this.hotSnapshot = snapshot;
-      return snapshot;
-    })();
-
-    this.inFlightSync = work;
-    try {
-      return await work;
-    } finally {
-      if (this.inFlightSync === work) {
-        this.inFlightSync = null;
+    if (this.inFlightSync) {
+      const shared = await joinSharedAbortableOperation(this.inFlightSync, req.signal);
+      if (wantFreshPrice) {
+        return this.refreshPricingAndReprice({
+          tzOffsetMinutes,
+          nowMs,
+          signal: req.signal,
+        });
       }
+      if (wantScan || this.lastTzOffsetMinutes !== tzOffsetMinutes) {
+        return this.getSnapshot({
+          forceScan: wantScan,
+          refreshPricing: false,
+          tzOffsetMinutes,
+          nowMs,
+          signal: req.signal,
+        });
+      }
+      return shared;
     }
+
+    let task: SharedAbortableOperation<UsageDashboardSnapshot>;
+    task = createSharedAbortableOperation(async (signal) => {
+      try {
+        const [syncResult] = await Promise.all([
+          this.indexCache.sync(this.options.dshHome, signal),
+          wantFreshPrice
+            ? this.pricingEngine.refreshUpstream(signal)
+            : this.pricingEngine.loadFromDiskCache(),
+        ]);
+
+        this.lastSyncResult = syncResult;
+        this.lastSyncAt = Date.now();
+        this.lastTzOffsetMinutes = tzOffsetMinutes;
+        this.lastPricingRevision = this.pricingEngine.getRevision();
+        this.dirty = false;
+
+        const snapshot = buildDashboardSnapshot({
+          summaries: syncResult.summaries,
+          pricingEngine: this.pricingEngine,
+          dshHome: this.options.dshHome,
+          scanStats: {
+            totalFiles: syncResult.totalFiles,
+            parsedFiles: syncResult.parsedFiles,
+            cachedFiles: syncResult.cachedFiles,
+            skippedFiles: syncResult.skippedFiles,
+            scanMs: syncResult.scanMs,
+            cacheHit: syncResult.cacheHit,
+          },
+          nowMs,
+          tzOffsetMinutes,
+        });
+
+        this.hotSnapshot = snapshot;
+        return snapshot;
+      } finally {
+        task.settled = true;
+        if (this.inFlightSync === task) this.inFlightSync = null;
+      }
+    });
+
+    this.inFlightSync = task;
+    return joinSharedAbortableOperation(task, req.signal);
   }
 
   /**
@@ -186,17 +210,25 @@ export class UsageService {
   async refreshPricingAndReprice(req: {
     tzOffsetMinutes?: number;
     nowMs?: number;
+    signal?: AbortSignal;
   } = {}): Promise<UsageDashboardSnapshot> {
+    req.signal?.throwIfAborted();
     const nowMs = req.nowMs ?? Date.now();
     const tzOffsetMinutes =
       typeof req.tzOffsetMinutes === 'number' && Number.isFinite(req.tzOffsetMinutes)
         ? Math.round(req.tzOffsetMinutes)
         : this.lastTzOffsetMinutes ?? -new Date(nowMs).getTimezoneOffset();
 
-    await this.pricingEngine.refreshUpstream();
+    await this.pricingEngine.refreshUpstream(req.signal);
 
     if (!this.lastSyncResult) {
-      return this.getSnapshot({ forceScan: false, refreshPricing: false, tzOffsetMinutes, nowMs });
+      return this.getSnapshot({
+        forceScan: false,
+        refreshPricing: false,
+        tzOffsetMinutes,
+        nowMs,
+        signal: req.signal,
+      });
     }
 
     this.lastPricingRevision = this.pricingEngine.getRevision();

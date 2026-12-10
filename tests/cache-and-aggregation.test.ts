@@ -37,7 +37,7 @@ describe('incremental session index cache & 4-period aggregator', () => {
   test('caches unchanged files across restarts, reparses only modified files, and prunes deleted files', async () => {
     const root = makeTempDir('dsh-usage-cache-');
     const dshHome = path.join(root, 'home');
-    const indexPath = path.join(root, 'session-index-v1.json');
+    const indexPath = path.join(root, 'session-index-v2.json');
     const now = Date.UTC(2026, 9, 15, 10, 0, 0);
 
     const fileA = writeSessionFile(dshHome, 'p1', 's1', [
@@ -101,6 +101,74 @@ describe('incremental session index cache & 4-period aggregator', () => {
     expect(res4.totalFiles).toBe(1);
     expect(res4.summaries).toHaveLength(1);
     await cache2.dispose();
+  });
+
+  test('rejects an invalid cached event and reparses the affected session', async () => {
+    const root = makeTempDir('dsh-usage-invalid-cache-');
+    const dshHome = path.join(root, 'home');
+    const indexPath = path.join(root, 'session-index-v2.json');
+    const now = Date.UTC(2026, 9, 15, 10, 0, 0);
+    writeSessionFile(dshHome, 'p1', 's1', [
+      { type: 'session', id: 's1', createdAt: now - 60_000 },
+      {
+        type: 'assistant/message',
+        time: now - 30_000,
+        data: {
+          message: { id: 'm1', source: { model: 'deepseek-v4.1-flash' } },
+          usage: { inputTokens: 100, outputTokens: 50 },
+        },
+      },
+    ]);
+
+    const initial = new SessionIndexCache(indexPath);
+    await initial.sync(dshHome);
+    await initial.flushToDisk();
+    await initial.dispose();
+
+    const persisted = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+    const cachedSummary = Object.values(persisted.files)[0] as {
+      events: unknown[][];
+    };
+    cachedSummary.events[0]![3] = 'invalid token count';
+    fs.writeFileSync(indexPath, JSON.stringify(persisted), 'utf8');
+
+    const reloaded = new SessionIndexCache(indexPath);
+    const result = await reloaded.sync(dshHome);
+    expect(result.parsedFiles).toBe(1);
+    expect(result.cachedFiles).toBe(0);
+    expect(result.summaries[0]?.events[0]?.[3]).toBe(100);
+    await reloaded.dispose();
+  });
+
+  test('rebuilds the index when the persisted parser schema version is old', async () => {
+    const root = makeTempDir('dsh-usage-old-cache-');
+    const dshHome = path.join(root, 'home');
+    const indexPath = path.join(root, 'session-index-v2.json');
+    const now = Date.UTC(2026, 9, 15, 10, 0, 0);
+    writeSessionFile(dshHome, 'p1', 's1', [
+      { type: 'session', id: 's1', createdAt: now - 60_000 },
+      {
+        type: 'assistant/message',
+        time: now - 30_000,
+        data: {
+          message: { id: 'm1', source: { model: 'deepseek-v4.1-flash' } },
+          usage: { inputTokens: 100, outputTokens: 50 },
+        },
+      },
+    ]);
+    fs.writeFileSync(
+      indexPath,
+      JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), files: {} }),
+      'utf8',
+    );
+
+    const cache = new SessionIndexCache(indexPath);
+    const result = await cache.sync(dshHome);
+
+    expect(result.parsedFiles).toBe(1);
+    expect(result.cachedFiles).toBe(0);
+    expect(result.summaries[0]?.events).toHaveLength(1);
+    await cache.dispose();
   });
 
   test('aggregates day/week/month/total windows, buckets, cache hit rate, TPS, and TTFT quantiles', async () => {
