@@ -63,7 +63,7 @@ cd dsh-usage
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.8.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-usage-0.1.9.tgz
 ```
 
 Desktop クライアントでは **設定 → プラグイン → ファイルからインストール** で `.tgz` を選択してください。

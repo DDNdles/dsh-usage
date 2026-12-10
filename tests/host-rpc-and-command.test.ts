@@ -38,6 +38,30 @@ describe('UsageService and UsageRpcService', () => {
     expect(service.getSnapshot).toHaveBeenCalledOnce();
   });
 
+  test('rejects usage refreshes from an explicitly identified non-owner peer', async () => {
+    const ctx = new Context() as any;
+    new TypertRegistry(ctx);
+    ctx.provide('invocation', { peer: { principal: { kind: 'guest' }, interactions: 'answer' } });
+    const service = {
+      getSnapshot: vi.fn(),
+      refreshPricingAndReprice: vi.fn(),
+    } as unknown as UsageService;
+    const rpc = new UsageRpcService(ctx, service);
+    const signal = new AbortController().signal;
+
+    await expect(rpc.refresh({}, signal)).rejects.toMatchObject({
+      code: 'usage/unauthorized',
+    });
+    await expect(rpc.refreshPricing({}, signal)).rejects.toMatchObject({
+      code: 'usage/unauthorized',
+    });
+    await expect(rpc.snapshot({ forceScan: true }, signal)).rejects.toMatchObject({
+      code: 'usage/unauthorized',
+    });
+    expect(service.getSnapshot).not.toHaveBeenCalled();
+    expect(service.refreshPricingAndReprice).not.toHaveBeenCalled();
+  });
+
   test('falls back to the local timezone for out-of-range RPC offsets', async () => {
     const ctx = new Context() as any;
     new TypertRegistry(ctx);

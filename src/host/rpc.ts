@@ -5,6 +5,7 @@ declare module '@deepseek-ai/dsh-typert-protocol/types' {
   interface RemoteErrorDetailsMap {
     'usage/invalid': Record<string, unknown>;
     'usage/error': Record<string, unknown>;
+    'usage/unauthorized': Record<string, unknown>;
   }
 }
 
@@ -31,6 +32,21 @@ export class UsageRpcService extends TypertRemoteService {
     return { ...snapshot, dshHome: '' };
   }
 
+  private requireOwner(endpoint: string): void {
+    const peer = this.ctx?.invocation?.peer;
+    if (
+      peer?.principal?.kind !== undefined &&
+      (peer.principal.kind !== 'owner' ||
+        (peer.interactions !== undefined && peer.interactions !== 'answer'))
+    ) {
+      throw new RemoteError(
+        'usage/unauthorized' as RemoteErrorCode,
+        'Only the session owner can refresh usage data.',
+        { endpoint },
+      );
+    }
+  }
+
   private async invoke(
     endpoint: string,
     payload: Payload = {},
@@ -38,6 +54,14 @@ export class UsageRpcService extends TypertRemoteService {
   ): Promise<unknown> {
     try {
       signal?.throwIfAborted();
+      if (
+        endpoint === 'refresh' ||
+        endpoint === 'refreshPricing' ||
+        (endpoint === 'snapshot' &&
+          (payload?.forceScan === true || payload?.refreshPricing === true))
+      ) {
+        this.requireOwner(endpoint);
+      }
       const tzOffsetMinutes = optionalTzOffset(payload);
       switch (endpoint) {
         case 'snapshot':
